@@ -1,0 +1,258 @@
+<template>
+<template if:true={showPaymentPlanMessage}>
+    <div class="slds-text-color_error slds-text-align_center slds-text-title_bold slds-p-around_medium slds-m-top_small"
+         style="font-size: 16px;">
+        Please select the payment plan on the opportunity.
+    </div>
+</template>
+    <template if:false={showPaymentPlanMessage}>
+    <template if:false={showPaymentPlanDetails}>
+        <lightning-card title="Discount Approval" icon-name="custom:custom63">
+            <div class="slds-p-around_medium">
+                <div class="slds-grid slds-gutters slds-wrap">
+
+                    <!-- Opportunity Name -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input label="Opportunity Name" value={opportunityName} disabled>
+                        </lightning-input>
+                    </div>
+
+                    <!-- Unit -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input label="Unit" value={unitName} disabled>
+                        </lightning-input>
+                    </div>
+
+                    <!-- Unit Base Price -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input label="Unit Base Price" value={basePrice} type="number" step="0.01" disabled>
+                        </lightning-input>
+                    </div>
+
+                    <!-- Unit Market Price -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input label="Unit Market Price" value={marketPrice} type="number" step="0.01"
+                            disabled>
+                        </lightning-input>
+                    </div>
+                    <!-- markertPricePerSQFT -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input label="Market Price Per SQFT" value={markertPricePerSQFT} type="number"
+                            step="0.01" disabled>
+                        </lightning-input>
+                    </div>
+                    <!-- totalAreaSQFT -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input label="Total Area SQFT" value={totalAreaSQFT} type="number" step="0.01"
+                            disabled>
+                        </lightning-input>
+                    </div>
+
+
+                    <div class="slds-grid slds-wrap slds-p-around_medium">
+
+                        <!-- Header Row -->
+                        <div
+                            class="slds-col slds-size_1-of-3 slds-p-around_small slds-text-title_bold slds-align_absolute-center">
+                            Discount Type
+                        </div>
+                        <div
+                            class="slds-col slds-size_1-of-3 slds-p-around_small slds-text-title_bold slds-align_absolute-center">
+                            Discount Value
+                        </div>
+                        <div
+                            class="slds-col slds-size_1-of-3 slds-p-around_small slds-text-title_bold slds-align_absolute-center">
+                            Amount
+                        </div>
+
+                        <!-- Row 1 -->
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small slds-align_absolute-center">
+                            Fixed Discount Amount
+                        </div>
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                            <lightning-input type="number" value={fixedAmount} onchange={handleFixedAmountChange}
+                                step="0.01">
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                            <lightning-input type="number" value={fixedAmountTotal} disabled step="0.01">
+                            </lightning-input>
+                        </div>
+
+                        <!-- Row 2 -->
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small slds-align_absolute-center">
+                            Percentage Discount
+                        </div>
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                            <lightning-input type="number" value={percentageDiscount}
+                                onchange={handlePercentageDiscountChange}>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                            <lightning-input type="number" value={percentageAmountTotal} step="0.01" disabled>
+                            </lightning-input>
+                        </div>
+
+                        <!-- Row 3 -->
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small slds-align_absolute-center">
+                            Discount in Sq.ft Amount
+                        </div>
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                            <lightning-input type="number" value={discountInSQFT} onchange={handleDiscountInSQFTChange}
+                                step="0.01">
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                            <lightning-input type="number" value={sqftAmountTotal} disabled step="0.01">
+                            </lightning-input>
+                        </div>
+
+                    </div>
+
+                    <!-- Final Price Agreed -->
+                    <div class="slds-col slds-size_1-of-2 
+            slds-grid slds-align_absolute-center slds-p-around_small">
+                        <span class="slds-text-title_bold">Customer Requested Discount</span>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input value={customerRequestedDiscount} type="number" step="0.01" disabled>
+                        </lightning-input>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2 
+            slds-grid slds-align_absolute-center slds-p-around_small">
+                        <span class="slds-text-title_bold">Customer Requested Discount (%)</span>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input value={customerRequestedDiscountPercentage} type="number" step="0.01" disabled>
+                        </lightning-input>
+                    </div>
+                                        <div class="slds-col slds-size_1-of-2 
+            slds-grid slds-align_absolute-center slds-p-around_small">
+                        <span class="slds-text-title_bold">Customer Requested Discount (Per sq. ft)</span>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input value={customerRequestedDiscountSQFT} type="number" step="0.01" disabled>
+                        </lightning-input>
+                    </div>
+
+
+
+                    <template if:true={showDiscountDetails}>
+                        <div class="slds-col slds-size_1-of-2 
+            slds-grid slds-align_absolute-center slds-p-around_small">
+                            <span class="slds-text-title_bold">Management / Total Discount</span>
+                        </div>
+
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input value={managementTotalDiscount} type="number" step="0.01" disabled>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 
+            slds-grid slds-align_absolute-center slds-p-around_small">
+                            <span class="slds-text-title_bold">Balance spread available</span>
+                        </div>
+
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input value={balanceSpreadAvailable} type="number" step="0.01" disabled>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 
+            slds-grid slds-align_absolute-center slds-p-around_small">
+                            <span class="slds-text-title_bold">Final Agreed Price</span>
+                        </div>
+
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input value={finalAgreedPricet} type="number" step="0.01" disabled>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 
+            slds-grid slds-align_absolute-center slds-p-around_small">
+                            <span class="slds-text-title_bold">Head Of Sales/Management Comments</span>
+                        </div>
+
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-textarea value={salesAdminComment} placeholder="Enter your comments here..."
+                                onchange={handleSalesAdminComment}>
+                            </lightning-textarea>
+                        </div>
+
+                    </template>
+                    <div class="slds-col slds-size_1-of-2 
+            slds-grid slds-align_absolute-center slds-p-around_small">
+                        <span class="slds-text-title_bold">Response with-In</span>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input type="datetime" value={responseWithIn} onchange={handleDateTimeChange} 
+                        disabled={disabledResponseWithIn}>
+                        </lightning-input>
+                    </div>
+
+
+                    <div class="slds-col slds-size_1-of-2 
+            slds-grid slds-align_absolute-center slds-p-around_small">
+                        <span class="slds-text-title_bold">Sales Agent Comments</span>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-textarea value={salesAgentComment} placeholder="Enter your comments here..."
+                            onchange={handleSalesAgentComment} disabled={disabledAgentComment}>
+                        </lightning-textarea>
+                    </div>
+
+                </div>
+
+                <!-- Save Button full width -->
+                <div class="slds-m-top_medium slds-align_absolute-center">
+                    <lightning-button variant="brand" label="Next" onclick={handleNext}>
+                    </lightning-button>
+                </div>
+            </div>
+        </lightning-card>
+    </template>
+    <template if:true={showPaymentPlanDetails}>
+        <lightning-card title="Payment Plan Installments">
+            <!-- Add Button (Only adds before last installment) -->
+            <div class="slds-m-around_small">
+                <lightning-button label="Add Installment" variant="brand" onclick={handleAdd}></lightning-button>
+            </div>
+
+            <lightning-datatable key-field="Id" data={sortedInstallments} columns={columns} hide-checkbox-column
+                oncellchange={handleCellChange} onrowaction={handleRowAction}></lightning-datatable>
+
+            <!-- Total Percentage -->
+          <template if:false={showFinalAgreedPrice}>
+            <div class="slds-m-around_medium slds-text-heading_small">
+                <b>Unit Amount after Customer Requested Discount:</b> {unitAmount}
+            </div>
+          </template>
+          <template if:true={showFinalAgreedPrice}>
+            <div class="slds-m-around_medium slds-text-heading_small">
+                <b>Unit Amount after Final Agreed Price:</b> {unitAmount}
+            </div>
+          </template>
+
+            <div class="slds-m-around_medium slds-text-heading_small">
+                <b>Total Percentage:</b> {totalPercentage}%
+                <template if:true={percentageError}>
+                    <span style="color:red;"> (Must be 100%)</span>
+                </template>
+            </div>
+            <div class="slds-m-top_medium slds-grid slds-align_absolute-center">
+                <lightning-button variant="neutral" label="Previous" class="slds-m-right_small"
+                    onclick={handlePrevious}>
+                </lightning-button>
+
+                <lightning-button variant="brand" label="Save" onclick={handleSaveDetails}>
+                </lightning-button>
+
+            </div>
+
+        </lightning-card>
+    </template>
+    </template>
+</template>

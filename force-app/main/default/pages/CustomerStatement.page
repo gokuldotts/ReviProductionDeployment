@@ -1,0 +1,175 @@
+<apex:page controller="CustomerStatementController" renderAs="pdf" applyHtmlTag="false" applyBodyTag="false" showHeader="false">
+    <html>
+        <head>
+            <style>
+                body {
+                font-family: Arial, sans-serif;
+                font-size: 12px;
+                }
+                table, td, th {
+                border-collapse: collapse;
+                }
+                .border_bottom {
+                border-bottom: 1px solid black;
+                }
+                .table th, .table td {
+                padding: 5px;
+                }
+            </style>
+        </head>
+        <body>
+            
+            <!-- Header Table -->
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="width: 50%; vertical-align: bottom;">
+                        <div style="font-weight: bold; font-size: 20px; font-family: Times New Roman, serif;">
+                            MAS Real Estate<br/>Development L.L.C.
+                        </div>
+                    </td>
+                    <td style="width: 50%; text-align: right; vertical-align: top;">
+                        <img src="{!$Resource.ReviLogo}" style="width: 160px;" />
+                    </td>
+                </tr>
+            </table>
+            
+            <!-- Separator -->
+            <div style="border-top: 2px solid black; margin-bottom: 20px;"></div>
+            
+            <table style="width:700px;border-collapse:collapse;font-family:Arial, sans-serif;">
+                
+                <!-- Company Name -->
+                <!--tr>
+                    <td colspan="4" 
+                        style="padding:8px; font-weight: bold; font-size: 20px; font-family: Times New Roman, serif;">
+                        MAS Real Estate Development LLC
+                    </td>
+                </tr-->
+                
+                <!-- Unit + Owner -->
+                <tr>
+                    <td colspan="4" 
+                        style="padding:8px;font-weight: bold; font-size: 20px; font-family: Times New Roman, serif;">
+                        {!Opp.Account.Name}
+                    </td>
+                </tr>
+                
+                <!-- Statement Title -->
+                <tr>
+                    <td colspan="4" 
+                        style="padding:6px;">
+                        Statement of Account
+                    </td>
+                </tr>
+                
+                <!-- Date -->
+                <tr>
+                    <td style="padding:6px;width:120px;">
+                        Date
+                    </td>
+                    <td style="padding:6px;">
+                        28/01/26
+                    </td>
+                </tr>
+                
+                <!-- Unit -->
+                <tr>
+                    <td style="padding:6px;">
+                        Unit
+                    </td>
+                    <td style="padding:6px;">
+                        {!Opp.Unit__r.Name}
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:6px;">
+                        BLDG
+                    </td>
+                    <td style="padding:6px;">
+                        {!Opp.Unit__r.Building__r.Name}
+                    </td>
+                </tr>
+                
+            </table>
+            
+            
+            <br/><br/>
+            
+            
+            <table class="table" style="font-size:90%; width:100%;" border="1" cellpadding="5">
+                <tr style="text-align:center; background-color:#fff9c4; color:black; padding: 5px; font-size:14px">
+                    <th>Date</th>
+                    <th>Particulars</th>
+                    <th>Receivable</th>
+                    <th>Received</th>
+                    <th>Balance</th>
+                </tr>
+                
+                
+                
+                <apex:repeat value="{!statementList}" var="row">
+                    <tr>
+                        <td>
+                            <apex:outputText value="{0,date,dd-MMM-yy}">
+                                <apex:param value="{!row.statementDate}" />
+                            </apex:outputText>
+                        </td>
+                        <td>{!row.particulars}</td>
+                        <td>
+                            <apex:outputText value="{0, number, ###,###,###,##0.00}">
+                                <apex:param value="{!row.receivable}" />
+                            </apex:outputText>
+                        </td>
+                        <td>
+                            <apex:outputText value="{0, number, ###,###,###,##0.00}">
+                                <apex:param value="{!row.received}" />
+                            </apex:outputText>
+                        </td>
+                        <td>
+                            <apex:outputText value="{0, number, ###,###,###,##0.00}">
+                                <apex:param value="{!row.balance}" />
+                            </apex:outputText>
+                        </td>                    </tr>
+                </apex:repeat>
+                <tr style="font-weight:bold;">
+                    <td colspan="2" style="text-align:right;">TOTAL</td>
+                    <td>
+                        <apex:outputText value="{0, number, ###,###,###,##0.00}">
+                            <apex:param value="{!totalReceivable}" />
+                        </apex:outputText>
+                    </td>
+                    <td>
+                        <apex:outputText value="{0, number, ###,###,###,##0.00}">
+                            <apex:param value="{!totalReceived}" />
+                        </apex:outputText>
+                    </td>
+                    <td>
+                        <apex:outputText value="{0, number, ###,###,###,##0.00}">
+                            <apex:param value="{!finalBalance}" />
+                        </apex:outputText>
+                    </td>                </tr>
+                
+            </table>
+            
+            <div style="text-align: right; padding-bottom: 8px;">
+            <apex:image url="{!$Resource.SAO_Stamp}" width="110" height="100"/>
+            </div>
+            
+            
+            <!-- Footer -->
+            <div style="position: fixed; bottom: 20px; width: 100%;">
+                <table style="width: 100%; text-align: center; font-size: 10px;">
+                    <tr>
+                        <td>
+                            <div style="border-top: 1px solid #000; padding-top: 5px;">
+                                Office 413 E, Al Saaha Building Block A, Souk Al Bahar, Downtown, P.O Box 115053, Dubai, UAE<br/>
+                                info@revirealty.com &nbsp;&nbsp;|&nbsp;&nbsp; www.revirealty.com
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            
+        </body>
+    </html>
+</apex:page>

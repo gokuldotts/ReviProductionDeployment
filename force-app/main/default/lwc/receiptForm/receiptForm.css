@@ -1,0 +1,15 @@
+.custom-container{
+	color : black;
+}
+.custom-modal {
+    max-width: 90vw !important;
+    width: 90vw !important;
+    height: 90vh !important;
+}
+.refund-table {
+  width: 100%;
+}
+
+.refund-table td {
+  border: 1px solid #c9c9c9;         
+}

@@ -1,0 +1,54 @@
+<template>
+    <div class="slds-p-around_large">
+
+        <lightning-card>
+            <div>
+                <c-property-filters isunitstatusavailable={disabledUnitStatus} queryfiltersmap={filters} onrecordfetch={handleRecordFetch}>
+                </c-property-filters>
+            </div>
+
+            <br />
+            <br />
+
+            <template if:true={isData}>
+                <div class="slds-p-around_medium">
+                    <!-- Add Unit and Record Count in one row -->
+                    <div class="slds-grid slds-grid_align-spread slds-p-bottom_small">
+                        <!-- <div>
+                            <lightning-button label="Export Data" onclick={exportData} variant="neutral">
+                            </lightning-button>
+                        </div> -->
+                        <div class="slds-text-align_right">
+                            <span>Showing {startRecord}-{endRecord} of {totalRecords} records</span>
+                        </div>
+                    </div>
+
+                    <!-- Datatable -->
+                    <lightning-datatable key-field="Id" column-widths-mode="auto" data={paginatedRecords}
+                        columns={columns} onsort={handleSort} onrowselection={handleRowSelection}
+                        selected-rows={selectedRowIds}>
+                    </lightning-datatable>
+
+                    <!-- Pagination -->
+                    <div class="pagination-controls slds-m-top_medium slds-text-align_right">
+                        <lightning-button label="First" onclick={goToFirst} variant="neutral" disabled={isFirstPage}>
+                        </lightning-button>
+                        <lightning-button label="Previous" onclick={goToPrevious} variant="neutral"
+                            disabled={isFirstPage} class="slds-m-left_x-small"></lightning-button>
+                        <lightning-button label="Next" onclick={goToNext} variant="neutral" disabled={isLastPage}
+                            class="slds-m-left_x-small"></lightning-button>
+                        <lightning-button label="Last" onclick={goToLast} variant="neutral" disabled={isLastPage}
+                            class="slds-m-left_x-small"></lightning-button>
+                        <span class="slds-m-left_medium">Page {currentPage} of {totalPages}</span>
+                    </div>
+                </div>
+            </template>
+            <template if:true={errorMessage}>
+                <div style="text-align: center; color: red;">
+                    <h>No results found. Please adjust your filters and try again.</h>
+                </div>
+            </template>
+
+        </lightning-card>
+    </div>
+</template>

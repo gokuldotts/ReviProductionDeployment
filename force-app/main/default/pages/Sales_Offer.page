@@ -1,0 +1,367 @@
+<apex:page renderAs="pdf" applyBodyTag="false" showHeader="false" standardStylesheets="false" controller="SalesOfferPDFController" applyHtmlTag="false">
+    <head>
+        <style type="text/css" media="print">
+            @page {
+            size: A4;
+            margin-bottom: 60px; 
+            padding-right: 0 !important; 
+            @top-right {
+            content: element(pageLogo);
+            }
+            @top-center {
+            content: element(header);
+            }
+            
+            @bottom-left {
+            content: element(footer);
+            }
+            }
+            .pageLogo {
+            position: running(pageLogo);
+            padding-top: 10px;
+            text-align: right !important;
+            width: 100% !important;
+            padding-right: 10px;
+            padding-left: 65px;
+            }
+            .header {
+            position: running(header);
+            }
+            
+            .footer {
+            position: running(footer);
+            }
+            
+            .pagenumber:before {
+            content: counter(page);
+            }
+            
+            .pagecount:before {
+            content: counter(pages);
+            }
+            .topLogo {
+            width: 200px !important;  
+            }
+            .sectionLogo {
+            width: 100px !important;
+            }
+            @page:first {
+            size: A4;
+            margin: 0 !important;      
+            padding: 0 !important;
+            }
+            .full-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 9in;
+            height: 11.68in;
+            object-fit: cover;   
+            margin: 0;
+            padding: 0;
+            display: block;
+            }
+            .big-image-container {
+            width: 90%;
+            text-align: center;
+            margin: 20px 0;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            }
+            
+            .big-image {
+            padding-top: 100px;
+            width: 100%;              
+            height: auto;
+            border-radius: 35px;      
+            object-fit: cover;        
+            display: block;
+            margin: 0 auto;
+            }
+            .unit-plan-page {
+            padding-top: 10px;
+            width: 90%;
+            height: 700px; 
+            }
+            
+            .unit-top-img {
+            height: 55%;                     
+            text-align: center;
+            padding-top: 10px;
+            }
+            
+            .unit-plan-img {
+            width: 100%;
+            height: 100%;
+            }
+            
+            /* BOTTOM HALF (large image) */
+            .unit-bottom {
+            padding-top: 30px;
+            height: 65%;
+            width: 95%;
+            padding-right: 30px;
+            padding-left: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            } 
+            .unit-bottom-img {
+            padding-right: 20px;
+            
+            width: 100%;
+            height: 80%;
+            object-fit: cover;
+            display: block;
+            }
+            
+        </style>
+    </head>
+    <div class="pageLogo">
+        <img src="{!URLFOR($Resource.ReviLogoStripped)}" style="width:100px; display:inline-block;" />
+    </div>
+    <!-- Footer -->
+    <div class="footer">
+        <div class="subfooter right">
+            <div style="padding-top: 5px; text-align:center">
+                Office 413E, 4th Floor, Al Saaha Block A, Souq Al Bahar, Dubai Mall, Downtown Dubai,UAE<br/>
+                info@revirealty.com &nbsp;&nbsp;|&nbsp;&nbsp; www.revirealty.com
+            </div>
+            <div style="text-align:right; font-size:10px;">
+                Page <span class="pagenumber"/> of <span class="pagecount"/>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div>
+        <div style="page-break-after:always;">
+            <img class="full-image"
+                 src="{!URLFOR($Resource.SalesofferFirstPageImage)}"
+                 alt="First Page" />
+        </div>
+        <div style = "page-break-after:always;">
+            <div style="font-size: 18px; font-weight: bold; margin-top: 20px; margin-bottom: 10px;">
+                PROPERTY DETAILS
+            </div>
+            
+            <div style = "padding-top: 50px;">
+                <table style="width:88%; border-collapse: collapse; margin-bottom: 20px;">
+                    
+                    <!-- HEADER ROW -->
+                    <!-- HEADER ROW -->
+                    <tr style="font-size: 10px; background-color:#b7b7b7; font-weight:bold; text-align:center; white-space:nowrap;">
+                        <th style="border:1px solid #ddd; padding:6px 8px; white-space:nowrap;">Sr. No.</th>
+                        <th style="border:1px solid #ddd; padding:6px 8px; white-space:nowrap;">Unit Number</th>
+                        <th style="border:1px solid #ddd; padding:6px 8px; white-space:nowrap;">Building Floor Direction</th>
+                        <apex:outputPanel rendered="{!isResidentialUnit}" layout="none">
+                            <th style="border:1px solid #ddd; padding:6px 8px; white-space:nowrap;">View: Flat Area (Sq.ft)</th>
+                            <th style="border:1px solid #ddd; padding:6px 8px; white-space:nowrap;">Balcony Area (Sq.ft)</th>
+                            <th style="border:1px solid #ddd; padding:6px 8px; white-space:nowrap;">Total Size (Sq.ft)</th>
+                        </apex:outputPanel>
+                        <apex:outputPanel rendered="{!NOT(isResidentialUnit)}" layout="none">
+                            <th style="border:1px solid #ddd; padding:6px 8px;">Commercial (SQ.M)</th>
+                            <th style="border:1px solid #ddd; padding:6px 8px;">Commercial (SQ.FT)</th>
+                        </apex:outputPanel>
+                        
+                        <th style="border:1px solid #ddd; padding:6px 8px; white-space:nowrap;">Selling Price (AED)</th>
+                    </tr>
+                    
+                    
+                    <!-- VALUE ROW -->
+                    <tr style="text-align:center;">
+                        <td style="border:1px solid #ddd; padding:8px; background-color:#dbe5f1;">1</td>
+                        
+                        <td style="border:1px solid #ddd; padding:8px;">
+                            {!unit.Name}
+                        </td>
+                        
+                        <td style="border:1px solid #ddd; padding:8px;">
+                            {!unit.Building__r.Name}, &nbsp; {!unit.Floor__c}, &nbsp; {!unit.View__c}
+                        </td>
+                        <apex:outputPanel rendered="{!isResidentialUnit}" layout="none">
+                            <td style="border:1px solid #ddd; padding:8px;">
+                                {!unit.Direction__c}, &nbsp; {!unit.FLAT_AREA_SQ_FT__c}
+                            </td>
+                            
+                            <td style="border:1px solid #ddd; padding:8px;">
+                                {!unit.BALCONY_AREA_SQ_FT__c}
+                            </td>
+                            
+                            <td style="border:1px solid #ddd; padding:8px;">
+                                {!unit.Total_Area_SQ_FT__c}
+                            </td>
+                        </apex:outputPanel>
+                        <apex:outputPanel rendered="{!NOT(isResidentialUnit)}" layout="none">
+                            <td style="border:1px solid #ddd; padding:8px;">
+                                {!unit.Commercial_SQ_M__c}
+                            </td>
+                            <td style="border:1px solid #ddd; padding:8px;">
+                                {!unit.Commercial_SQ_FT__c}
+                            </td>
+                        </apex:outputPanel>
+                        
+                        
+                        <!--td style="border:1px solid #ddd; padding:8px;">
+{!unit.Selling_Price__c}
+</td-->
+                        <td style="border:1px solid #ddd; padding:8px;">
+                            <apex:outputText value="{0,number,###,###.00}">
+                                <apex:param value="{!unit.Selling_Price__c}" />
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    
+                    
+                </table>
+                <div class="big-image-container">
+                    <img src="{!URLFOR($Resource.SalesofferSecondPageImage)}" class="big-image"/>
+                </div>
+            </div>
+        </div>
+        <div>  
+            <h3>Payment Plan Details</h3>
+            <apex:repeat value="{!paymentPlans}" var="plan">
+                <!-- Payment Plan Section -->
+                <h3>{!plan.Name}</h3>
+                
+                <table style="width: 88%; font-size: 10px; border-collapse: collapse; border: 1px solid black;" cellspacing="0" cellpadding="5">
+                    
+                    <tr style="font-size: 10px; background-color:#b7b7b7;">
+                        <th style="border: 1px solid black;">Description</th>
+                        <th style="border: 1px solid black;">Percentage%</th>
+                        <th style="border: 1px solid black;">Due Amount(AED)</th>
+                    </tr>
+                    
+                    <apex:variable var="rowIndex" value="{!0}" />
+                    
+                    <apex:repeat value="{!paymentPlanLinesMap[plan.Id]}" var="line">
+                        <apex:variable var="rowIndex" value="{!rowIndex + 1}" />
+                        
+                        <tr style="font-weight: bold;">
+                            <td style="border: 1px solid black; background-color:#dbe5f1;">
+                                {!line.Description__c}
+                            </td>
+                            <td style="border: 1px solid black;">
+                                {!line.Percentage__c}%
+                            </td>
+                            <td style="border: 1px solid black;">
+                                <apex:outputText value="{0,number,###,###.00}">
+                                    <apex:param value="{!IF(
+                                                       NOT(ISNULL(opp.Id)),
+                                                       ROUND((line.Percentage__c / 100) * opp.Total_Unit_Price__c, 2),
+                                                       ROUND((line.Percentage__c / 100) * unit.Selling_Price__c, 2)
+                                                       )}"/>
+                                </apex:outputText>
+                            </td>
+                        </tr>
+                    </apex:repeat>
+                    
+                    <!-- TOTAL ROW -->
+                    <tr style="font-weight:bold;">
+                        <td style="border: 1px solid black; background-color:#dbe5f1;">
+                            Total
+                        </td>
+                        <td style="border:1px solid black;">100%</td>
+                        <td style="border:1px solid black;">
+                            <apex:outputText value="{0,number,###,###.00}">
+                                <apex:param value="{!unit.Selling_Price__c}"/>
+                            </apex:outputText>
+                        </td>
+                    </tr>
+                    
+                </table>
+            </apex:repeat>
+            
+            
+            <apex:outputPanel rendered="{!NOT(ISNULL(discounts)) && discounts.size > 0}">
+                <apex:variable var="rowIndex" value="{!0}" />
+                <h3>Discount/Offer</h3>
+                <table style="width: 100%; font-size: 11px;" cellspacing="0" cellpadding="5" border="1">
+                    <tr style="background-color: #f1f1f1;">
+                        <th style="border: 1px solid black;">#</th>
+                        <th style="border: 1px solid black;">Name</th>
+                        <th style="border: 1px solid black;">Market Price</th>
+                        <th style="border: 1px solid black;">Discount Amount</th>
+                        <th style="border: 1px solid black;">Price After Discount</th>
+                    </tr>
+                    
+                    <apex:repeat value="{!discounts}" var="dis">
+                        <apex:variable var="rowIndex" value="{!rowIndex + 1}" />
+                        <tr>
+                            <td style="border: 1px solid black;">{!rowIndex}</td>
+                            <td style="border: 1px solid black;">{!dis.Name}</td>
+                            <td style="border: 1px solid black;">{!dis.Unit_Market_Price__c}</td>
+                            <td style="border: 1px solid black;">{!dis.Discount_Amount__c}</td>
+                            <td style="border: 1px solid black;">{!dis.Unit_Market_Price_After_Discount__c}</td>
+                        </tr>
+                    </apex:repeat>
+                </table>
+            </apex:outputPanel>               
+        </div>
+        <div>
+            <h3>Account Details</h3>
+            <table style="width:88%; border-collapse:collapse; font-size:10px; margin-top:10px;">
+                <tr>
+                    <th colspan="2" style="border:1px solid black; padding:4px; text-align:left; background:#f1f1f1;">ESCROW ACCOUNT DETAILS</th>
+                    <th colspan="2" style="border:1px solid black; padding:4px; text-align:left; background:#f1f1f1;">CORPORATE ACCOUNT DETAILS</th>
+                </tr>
+                
+                <tr>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">Account Title </td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">MAS Real Estate Development LLC (MAS Barsha Residency) Trust </td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">Account Title</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">M A S REAL ESTATE DEVELOPMENT LLC</td>
+                </tr>
+                <tr>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">Bank Name</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">MASHREQ Bank </td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">Bank Name</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">MASHREQ Bank </td>
+                </tr>
+                <tr>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">Account No</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">019000088583</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">Account No</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">019000082289</td>
+                </tr>
+                <tr>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">IBAN Number</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">AE200330000019000088583</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">IBAN Number</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">AE140330000019000082289</td>
+                </tr>
+                <tr>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">Swift Code</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">BOMLAEAD</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">Swift Code</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">BOMLAEAD</td>
+                </tr>
+                <tr>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">Currency</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">AED</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">Currency</td>
+                    <td style="border:1px solid black; padding:4px; font-weight:bold;">AED</td>
+                </tr>
+            </table>
+            <div class="big-image-container page-break-after:always;">
+                <img src="{!URLFOR($Resource.SalesofferThirdPageImage)}" class="big-image"/>
+            </div>
+        </div> 
+        <div class="unit-plan-page">
+            
+            <!-- TOP HALF -->
+            <h3>Unit Plan</h3>
+            <div class="unit-top-img">
+                <apex:image url="{!bannerImage}" styleClass="unit-plan-img"/>
+            </div>
+            
+            <!-- BOTTOM HALF -->
+            <div class="unit-bottom">
+                <img src="{!URLFOR($Resource.SalesofferFourthPageImage)}" class="unit-bottom-img"/>
+            </div>
+            
+        </div>
+        
+    </div>
+</apex:page>

@@ -1,0 +1,109 @@
+<template>
+    <div class="slds-p-around_large">
+
+        <lightning-card>
+            <template if:false={selectedUnit}>
+                <div>
+                    <c-property-filters isunitstatusactive=true isunitstatusavailable=true queryfiltersmap={filters}
+                        onrecordfetch={handleRecordFetch}></c-property-filters>
+                </div>
+            </template>
+
+            <br />
+            <br />
+
+            <template if:true={isData}>
+                <div class="slds-p-around_medium">
+                    <!-- Add Unit and Record Count in one row -->
+                    <div class="slds-grid slds-grid_align-spread slds-p-bottom_small">
+                        <div class="slds-text-align_right">
+                            <span>Showing {startRecord}-{endRecord} of {totalRecords} records</span>
+                        </div>
+                    </div>
+
+                    <!-- Datatable -->
+                    <lightning-datatable key-field="Id" column-widths-mode="auto" data={paginatedRecords}
+                        columns={columns} onsort={handleSort} onrowselection={handleRowSelection}
+                        onrowaction={handleRowAction} max-row-selection="1">
+                    </lightning-datatable>
+
+                    <template if:true={isModalOpen}>
+                        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open custom-modal">
+                            <div class="slds-modal__container">
+                                <button class="slds-button slds-modal__close slds-button_icon" title="Close" onclick={closePaymentPlanModal}>
+                                <lightning-icon icon-name="utility:close" alternative-text="Close" variant="bare" size="small"></lightning-icon>
+                                </button>
+
+                                <!-- Modal Header -->
+                                <header class="slds-modal__header slds-p-around_medium">
+                                    <h2 class="slds-text-heading_large slds-text-align_center">Select Payment Plan</h2>
+                                </header>
+
+                                <!-- Modal Body -->
+                                <div class="slds-modal__content slds-p-around_large">
+                                    <div class="slds-size_1-of-4">
+                                        <lightning-combobox label="Payment Type" value={paymentType}
+                                            options={paymentTypeOptions} onchange={handlePaymentTypeChange}>
+                                        </lightning-combobox>
+                                    </div>
+                                    <div class="slds-m-top_medium">
+                                        <lightning-datatable key-field="id" data={paymentPlanOptions}
+                                            columns={paymentPlanColumns} onrowselection={handlePaymentPlanSelection}>
+                                        </lightning-datatable>
+                                    </div>
+                                    <!--lightning-combobox name="paymentPlan" label="Select Payment Plan"
+                                        value={selectedPaymentPlan} placeholder="--None--" options={paymentPlanOptions}
+                                        onchange={handlePaymentPlanChange}>
+                                    </lightning-combobox--></br>
+                                    <lightning-button variant="brand" label="Next" onclick={handleNext}>
+                                    </lightning-button>
+                                </div>
+                            </div>
+                        </section>
+                        <div class="slds-backdrop slds-backdrop_open"></div>
+                    </template>
+
+                    <template if:true={showSalesOffer}>
+                        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                            <div class="slds-modal__container" style="max-width: 60rem;">
+                                <header class="slds-modal__header">
+                                    <button class="slds-button slds-modal__close" title="Close" onclick={closeSalesOfferModal}>
+                            <lightning-icon icon-name="utility:close" alternative-text="close" size="small"></lightning-icon>
+                        </button>
+                                    <h2 class="slds-modal__title">Sales Offer PDF</h2>
+                                </header>
+                                <div class="slds-modal__content slds-p-around_medium">
+                                    <div class="slds-text-align_center">
+                                        <lightning-button variant="brand" label="Send to Customer"
+                                            onclick={sendOfferToCustomer}></lightning-button>
+                                    </div></br>
+                                    <iframe src={pdfUrl} width="100%" height="600px"></iframe></br>
+                                </div>
+                            </div>
+                        </section>
+                        <div class="slds-backdrop slds-backdrop_open"></div>
+                    </template>
+
+                    <!-- Pagination -->
+                    <div class="pagination-controls slds-m-top_medium slds-text-align_right">
+                        <lightning-button label="First" onclick={goToFirst} variant="neutral" disabled={isFirstPage}>
+                        </lightning-button>
+                        <lightning-button label="Previous" onclick={goToPrevious} variant="neutral"
+                            disabled={isFirstPage} class="slds-m-left_x-small"></lightning-button>
+                        <lightning-button label="Next" onclick={goToNext} variant="neutral" disabled={isLastPage}
+                            class="slds-m-left_x-small"></lightning-button>
+                        <lightning-button label="Last" onclick={goToLast} variant="neutral" disabled={isLastPage}
+                            class="slds-m-left_x-small"></lightning-button>
+                        <span class="slds-m-left_medium">Page {currentPage} of {totalPages}</span>
+                    </div>
+                </div>
+            </template>
+            <template if:true={errorMessage}>
+                <div style="text-align: center; color: red;">
+                    <h>No results found. Please adjust your filters and try again.</h>
+                </div>
+            </template>
+
+        </lightning-card>
+    </div>
+</template>

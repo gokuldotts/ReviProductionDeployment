@@ -1,0 +1,120 @@
+<apex:page controller="SalesOfferPDFController" renderAs="pdf" applyHtmlTag="false" applyBodyTag="false" showHeader="false">
+    <style>
+        body {
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        color: #333;
+        margin: 20px;
+        }
+        
+        h1 {
+        font-size: 24px;
+        color: #0b1f42;
+        text-align: center;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        }
+        
+        h2 {
+        font-size: 14px;
+        text-align: center;
+        margin-bottom: 30px;
+        color: #555;
+        }
+        
+        h3 {
+        font-size: 16px;
+        color: #0b1f42;
+        margin: 30px 0 10px;
+        }
+        
+        .note {
+        font-size: 9px;
+        color: #666;
+        margin-bottom: 20px;
+        line-height: 1.4;
+        }
+        
+        .map-container img {
+        width: 100%;
+        max-height: 300px;
+        margin: 20px 0;
+        border: 1px solid #000;
+        }
+        
+        .footer-row {
+        font-weight: bold;
+        text-align: right;
+        }
+    </style>
+    
+    <div>
+        <img src="{!URLFOR($Resource.SalesOfferImage)}" style="width: 800px; height: auto;" alt="Revi Logo" />
+    </div>
+    
+    <h1 style="text-align: center;">Sales Offer</h1>
+    <h3>Thank you for your interest in Revi Realty. Below are the property details.</h3>
+    
+    <!-- Property Details Section -->
+    <h3>Property Details</h3>
+    <table style="width: 100%; font-size: 11px; margin-bottom: 20px;" cellspacing="0" cellpadding="5" border="1">
+        <tr style="background-color: #695252; color: white;">
+            <th style="border: 1px solid black;">Project</th>
+            <th style="border: 1px solid black;">Property Type</th>
+            <th style="border: 1px solid black;">Unit</th>
+            <th style="border: 1px solid black;">Unit Type</th>
+            <th style="border: 1px solid black;">Total Area (Sq ft)</th>
+            <th style="border: 1px solid black;">Selling Price (AED)</th>
+        </tr>
+        <tr>
+            <td style="border: 1px solid black;">{!projectName}</td>
+            <td style="border: 1px solid black;">Residential</td>
+            <td style="border: 1px solid black;">{!unit.Name}</td>
+            <td style="border: 1px solid black;">{!unit.Unit_Type__c}</td>
+            <td style="border: 1px solid black;">{!unit.Total_Area_SQ_FT__c}</td>
+            <td style="border: 1px solid black;">{!unit.Selling_Price__c}</td>
+        </tr>
+    </table>
+    
+    <div class="note" style="text-align:center">
+<apex:image url="{!bannerImage}" width="500px" height="600px"/>  
+    </div>
+    
+    <h3>Payment Plan Details</h3>
+    <apex:repeat value="{!paymentPlans}" var="plan">
+        <!-- Payment Plan Section -->
+        <h3>{!plan.Name}</h3>
+        <table style="width: 100%; font-size: 11px;" cellspacing="0" cellpadding="5" border="1">
+            <tr style="background-color: #695252; color: white;">
+                <th style="border: 1px solid black;">#</th>
+                <th style="border: 1px solid black;">Milestone</th>
+                <th style="border: 1px solid black;">Percentage%</th>
+                <th style="border: 1px solid black;">Days</th>
+                <th style="border: 1px solid black;">Amount (AED)</th>
+            </tr>
+            <apex:variable var="rowIndex" value="{!0}" />
+            <apex:repeat value="{!paymentPlanLinesMap[plan.Id]}" var="line">
+                <apex:variable var="rowIndex" value="{!rowIndex + 1}" />
+                <tr>
+                    <td style="border: 1px solid black;">{!rowIndex}</td>
+                    <td style="border: 1px solid black;">{!line.Name}</td>
+                    <td style="border: 1px solid black;">{!line.Percentage__c}%</td>
+                    <td style="border: 1px solid black;">{!line.Days__c}</td>
+                    <td style="border: 1px solid black;">
+                        <apex:outputText value="{0,number,###,###.00}">
+                            <apex:param value="{!ROUND((line.Percentage__c / 100) * unit.Selling_Price__c, 2)}"/>
+                        </apex:outputText>
+                    </td>
+                </tr>
+            </apex:repeat>
+            <tr>
+                <td colspan="4" style="text-align: right; font-weight: bold; border: 1px solid black;">Total Purchase Price</td>
+                <td style="font-weight: bold; border: 1px solid black;">
+                    <apex:outputText value="{0,number,###,###.00}">
+                        <apex:param value="{!unit.Selling_Price__c}" />
+                    </apex:outputText>
+                </td>
+            </tr>
+        </table>
+    </apex:repeat>
+</apex:page>

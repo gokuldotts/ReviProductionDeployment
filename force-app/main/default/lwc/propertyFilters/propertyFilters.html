@@ -1,0 +1,116 @@
+<template>
+    <article class="slds-card">
+        <!-- Spinner -->
+        <template if:true={showSpinner}>
+            <div class="exampleHolder">
+                <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+            </div>
+        </template>
+
+        <div class="mainDivClass slds-scrollable">
+            <!-- Filters Section -->
+            <div class="slds-section slds-is-open" data-id="collapsibleSectionContainer">
+                <h3 class="slds-section__title slds-grid_align-spread slds-p-bottom_small">
+                    <lightning-button-stateful label-when-off="Filters" label-when-on="Filters"
+                        icon-name-when-off="utility:chevrondown" icon-name-when-on="utility:chevronright"
+                        onclick={handleSectionHeaderClick} class="slds-section__title-action slds-button__icon_left">
+                    </lightning-button-stateful>
+                </h3>
+                <div class="slds-section__content">
+                    <div class="slds-m-around_large">
+                        <div class="slds-grid slds-wrap">
+
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_x-small">
+                                <lightning-combobox name="select" label="Property Type" value={selectedPropertyType}
+                                    options={propertyTypeOptions} onchange={onChangePropertyType}>
+                                </lightning-combobox>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_x-small">
+                                <lightning-combobox name="project" label="Project" value={projectId}
+                                    placeholder="Select Project" options={projectOptions} disabled={isProjectDisabled}
+                                    onchange={handleProjectChange}>
+                                </lightning-combobox>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_x-small">
+                                <lightning-combobox name="unitName" label="Unit Number" value={selectedUnitName}
+                                    placeholder="Select Unit" options={unitNames}
+                                    onchange={handleUnitNameChange}>
+                                </lightning-combobox>
+                            </div>
+
+
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_x-small">
+                                <lightning-combobox name="building" label="Building" value={selectedBuildingId}
+                                    placeholder="Select Building" options={buildingOptions} disabled={isBuildingDisabled}
+                                    onchange={handleBuildingChange}>
+                                </lightning-combobox>
+                            </div>
+
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_x-small">
+                                    <lightning-combobox name="unitStatus" label="Unit Status" value={selectedUnitStatus}
+                                        placeholder="Select Unit Status" options={unitStatusOptions}
+                                        disabled={isunitstatusavailable}
+                                         onchange={handleUnitStatusChange}>
+                                    </lightning-combobox>
+                                </div>
+                            
+
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_x-small">
+                                <lightning-combobox name="floor" label="Floor" value={selectedFloor}
+                                    placeholder="Select Floor" options={floorOptions} onchange={handleFloorChange}>
+                                </lightning-combobox>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_x-small">
+                                <lightning-combobox name="view" label="Direction" value={selectedView}
+                                    placeholder="Select Direction" options={viewOptions}
+                                    onchange={handleViewChange}>
+                                </lightning-combobox>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_x-small">
+                                <lightning-combobox name="direction" label="View" value={direction}
+                                    placeholder="Select View" options={directionOptions}
+                                    onchange={handleDirectionChange}>
+                                </lightning-combobox>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_x-small">
+                                <lightning-combobox name="unitType" label="Unit Type" value={selectedUnitType}
+                                    placeholder="Select Unit Type" options={unitTypesOptions}
+                                    onchange={handleUnitTypeChange}>
+                                </lightning-combobox>
+                            </div>
+                            <!-- <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_x-small">
+                                <lightning-combobox name="options1" label="Options 1" value={selectedOptions1}
+                                    placeholder="Select Option1" options={salesOption1Options}
+                                    onchange={handleOptions1Change}>
+                                </lightning-combobox>
+                            </div> -->
+                            <!-- <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 slds-p-around_x-small">
+                                <lightning-combobox name="options2" label="Options 2" value={selectedOptions2}
+                                    placeholder="Select Option2" options={salesOption2Options}
+                                    onchange={handleOptions2Change}>
+                                </lightning-combobox>
+                            </div> -->
+
+                        </div>
+                    </div>
+
+                    
+                    <!-- Buttons -->
+                    <div class="slds-align_absolute-center">
+                        <lightning-button-group>
+                            <lightning-button class="slds-p-around_small" variant="brand" label="Reset Properties"
+                                title="Reset Properties" onclick={handleResetProperties}></lightning-button>
+                            <lightning-button class="slds-p-around_small" variant="success" label="Search Properties"
+                                title="Search Properties" onclick={handleSearchProperties} disabled={hasUnit}>
+                            </lightning-button>
+                        </lightning-button-group>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </article>
+</template>

@@ -1,0 +1,112 @@
+<apex:page controller="ReceiptPDFController" renderAs="pdf" applyHtmlTag="false" applyBodyTag="false" showHeader="false">
+    <!-- Header Table -->
+    <table style="width: 100%; border-collapse: collapse;">
+        <tr>
+            <td style="width: 50%; vertical-align: bottom;">
+                <div style="font-weight: bold; font-size: 20px; font-family: Times New Roman, serif;">
+                    MAS Real Estate<br/>Development L.L.C.
+                </div>
+            </td>
+            
+            <td style="width: 50%; text-align: right; vertical-align: top;">
+                <img src="{!$Resource.ReviLogo}" style="width: 160px;" />
+            </td>
+        </tr>
+    </table>
+    
+    <!-- Separator -->
+    <div style="border-top: 2px solid black; margin-bottom: 20px;"></div>
+    
+    <!-- Title -->
+    <div style="text-align: center; font-size: 20px; font-weight: bold; margin-bottom: 20px;">
+        Receipt
+    </div>
+    
+    <!-- Buyer and Unit Details Table -->
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-family: Arial, sans-serif; font-size: 13px;">
+        <tr>
+            <th colspan="2" style="background-color: #f2f2f2; padding: 8px; border: 1px solid #dddddd; text-align: center;">Buyer Information</th>
+            <th colspan="2" style="background-color: #f2f2f2; padding: 8px; border: 1px solid #dddddd; text-align: center;">Unit Details</th>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #dddddd;"><b>Name</b></td>
+            <td style="padding: 8px; border: 1px solid #dddddd;">{!buyerName}</td>
+            <td style="padding: 8px; border: 1px solid #dddddd;"><b>Unit No.</b></td>
+            <td style="padding: 8px; border: 1px solid #dddddd;">{!unitNo}</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #dddddd;"><b>Email</b></td>
+            <td style="padding: 8px; border: 1px solid #dddddd;">{!buyerEmail}</td>
+            <td style="padding: 8px; border: 1px solid #dddddd;"><b>Unit Type</b></td>
+            <td style="padding: 8px; border: 1px solid #dddddd;">{!unitType}</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #dddddd;"><b>Phone</b></td>
+            <td style="padding: 8px; border: 1px solid #dddddd;">{!buyerPhone}</td>
+            <td style="padding: 8px; border: 1px solid #dddddd;"><b>Project</b></td>
+            <td style="padding: 8px; border: 1px solid #dddddd;">{!project}</td>
+        </tr>
+    </table>
+    
+    <!-- Payment Summary Table -->
+    <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 13px; margin-bottom: 40px;">
+        <tr>
+            <th style="background-color: #f2f2f2; padding: 8px; border: 1px solid #dddddd;">Item</th>
+            <th style="background-color: #f2f2f2; padding: 8px; border: 1px solid #dddddd;">Description</th>
+            <th style="background-color: #f2f2f2; padding: 8px; border: 1px solid #dddddd;">Amount</th>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #dddddd;">Deposit</td>
+            <td style="padding: 8px; border: 1px solid #dddddd;">Amount received</td>
+            <!--td style="padding: 8px; border: 1px solid #dddddd;">{!paidAmount}</td-->
+            <td style="border:1px solid #ddd; padding:8px;">
+             <apex:outputText value="{0,number,###,###.00}">
+                                <apex:param value="{!paidAmount}" />
+             </apex:outputText>
+           </td>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #dddddd;">Remaining Balance</td>
+            <td style="padding: 8px; border: 1px solid #dddddd;">Remaining Balance</td>
+            <!--td style="padding: 8px; border: 1px solid #dddddd;">{!remainingAmount}</td-->
+            <td style="border:1px solid #ddd; padding:8px;">
+             <apex:outputText value="{0,number,###,###.00}">
+                                <apex:param value="{!remainingAmount}" />
+             </apex:outputText>
+           </td>
+        </tr>
+    </table>
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-family: Arial, sans-serif; font-size: 13px;">
+        <tr>
+            <th style="background-color: #f2f2f2; padding: 8px; border: 1px solid #dddddd; text-align: center;"></th>
+            <th style="background-color: #f2f2f2; padding: 8px; border: 1px solid #dddddd; text-align: center;">Paymnet Informations</th>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #dddddd;"><b>Receipt No.</b></td>
+            <td style="padding: 8px; border: 1px solid #dddddd;">{!receiptNo}</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #dddddd;"><b>Payment Method</b></td>
+            <td style="padding: 8px; border: 1px solid #dddddd;">{!paymentType}</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px; border: 1px solid #dddddd;"><b>Payment Date</b></td>
+            <td style="padding: 8px; border: 1px solid #dddddd;">{!paymentDate}</td>
+            
+        </tr>
+    </table>
+    
+    <!-- Footer -->
+    <div style="position: fixed; bottom: 20px; width: 100%;">
+        <table style="width: 100%; text-align: center; font-size: 10px; font-family: Arial, sans-serif;">
+            <tr>
+                <td>
+                    <div style="border-top: 1px solid #000; padding-top: 5px;">
+                        Office 413 E, Al Saaha Building Block A, Souk Al Bahar, Downtown, P.O Box 115053, Dubai, UAE<br/>
+                        info@revirealty.com &nbsp;&nbsp;|&nbsp;&nbsp; www.revirealty.com
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+</apex:page>

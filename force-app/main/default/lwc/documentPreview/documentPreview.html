@@ -1,0 +1,9 @@
+<template>
+    <template if:true={isPreviewAvailable}>
+        <span>Click here to </span>
+        <span><lightning-button variant="base" label="Preview Document" title="Preview Document" onclick={previewHandler} class="slds-m-left_x-small"></lightning-button></span>
+    </template>
+    <template if:false={isPreviewAvailable}>
+        <p>Loading preview...</p>
+    </template>
+</template>

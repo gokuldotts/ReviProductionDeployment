@@ -1,0 +1,81 @@
+<template>
+    <lightning-card title="Discount Approval" icon-name="custom:custom63">
+        <div class="slds-p-around_medium">
+            <div class="slds-grid slds-gutters slds-wrap">
+
+                <!-- Opportunity Name -->
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input label="Opportunity Name" value={opportunityName} disabled>
+                    </lightning-input>
+                </div>
+
+                <!-- Unit -->
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input label="Unit" value={unit} disabled>
+                    </lightning-input>
+                </div>
+
+                <!-- Unit Base Price -->
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input label="Unit Base Price" value={basePrice} type="number" step="0.01" disabled>
+                    </lightning-input>
+                </div>
+
+                <!-- Unit Market Price -->
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input label="Unit Market Price" value={marketPrice} type="number" step="0.01" disabled>
+                    </lightning-input>
+                </div>
+
+                <!-- Market Price Per SQ/FT -->
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input label="Market Price Per SQ/FT" value={marketPriceSQ_FT} type="number" step="0.01" disabled>
+                    </lightning-input>
+                </div>
+
+                <!-- Total Area SQ FT -->
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input label="Total Area SQ FT" value={totalAreaSQ_FT} type="number" step="0.01" disabled>
+                    </lightning-input>
+                </div>
+
+
+
+                <!-- Type -->
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-combobox name="Type__c" label="Type" value={type} placeholder="Select Type"
+                        options={options} onchange={handleTypeChange}>
+                    </lightning-combobox>
+                </div>
+
+                <!-- Discount Percentage -->
+                <div class="slds-col slds-size_1-of-2" if:true={isPercentage}>
+                    <lightning-input label="Discount Percentage (%)" name="Discount_Percentage__c"
+                        value={discountPercentage} type="text" onchange={handlePercentageChange} required>
+                    </lightning-input>
+                </div>
+
+                    <!-- Discount Amount -->
+                    <div class="slds-col slds-size_1-of-2" if:true={isAmount}>
+                        <lightning-input label="Discount Amount" name="Discount_Amount__c" value={discountAmount}
+                            type="number" min="0" step="0.01" onchange={handleAmountChange} required>
+                        </lightning-input>
+                    </div>
+
+                    <!-- Market Price After Discount -->
+                    <div class="slds-col slds-size_1-of-2">
+                        <lightning-input label="Market Price After Discount" name="Unit_Market_Price_After_Discount__c"
+                            value={unitMarketPriceAfterDiscount} type="number" step="0.01" disabled>
+                        </lightning-input>
+                    </div>
+
+                </div>
+
+                <!-- Save Button full width -->
+                <div class="slds-m-top_medium slds-align_absolute-center">
+                    <lightning-button variant="brand" label="Save Discount" onclick={handleSave}>
+                    </lightning-button>
+                </div>
+            </div>
+    </lightning-card>
+</template>
