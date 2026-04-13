@@ -17,7 +17,7 @@ public class OpportunityTriggerHandler implements TriggerInterface{
     public void afterUpdate(List<SObject> newList, Map<Id, SObject> oldMap) {
        OpportunityTriggerHelper.sendEmailandNotification((List<Opportunity>) newList,(Map<Id, Opportunity>) oldMap);
        OpportunityTriggerHelper.adjustPaymentOfNewOpp((List<Opportunity>) newList,(Map<Id, Opportunity>) oldMap);
-       //OpportunityTriggerHelper.trackWonLostOpportunities((List<Opportunity>) newList,(Map<Id, Opportunity>) oldMap);
+       OpportunityTriggerHelper.trackWonLostOpportunities((List<Opportunity>) newList,(Map<Id, Opportunity>) oldMap);
     }
     
     public void beforeDelete(List<SObject> oldList, Map<Id, SObject> oldMap) {}

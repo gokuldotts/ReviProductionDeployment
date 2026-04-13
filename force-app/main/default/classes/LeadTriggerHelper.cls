@@ -206,7 +206,7 @@ if(l.Status == 'Qualified' && l.Status != oldLead.Status){
 }
 }*/
    
-    /*public static void convertedLeadsFromMeta(
+    public static void convertedLeadsFromMeta(
     List<Lead> newList,
     Map<Id, Lead> oldMap
     ) {
@@ -229,5 +229,5 @@ if(l.Status == 'Qualified' && l.Status != oldLead.Status){
         if (!qualifiedLeadIds.isEmpty()) {
             FacebookConversionTracker.sendQualifiedEvent(qualifiedLeadIds);
         }
-    }*/
+    }
 }

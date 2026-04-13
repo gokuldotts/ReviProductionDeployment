@@ -1,0 +1,48 @@
+{
+  "appPageId" : "b192933e-3489-4cca-9710-6261d16479d0",
+  "componentName" : "siteforce:sldsOneColLayout",
+  "dataProviders" : [ ],
+  "id" : "88d2137f-67de-4bd4-a665-98257387d30a",
+  "label" : "Home",
+  "regions" : [ {
+    "id" : "ff6edb96-a8ca-42ab-a8ec-e1a160c47512",
+    "regionName" : "header",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "richTextValue" : "<div>     <p><span style='font-size: 48px;'>Let's get started!</span></p>     <ol>         <li><span style='font-size: 18px;'>Unfamiliar with Build Your Own? Click Take a Tour in the Help menu.</span></li>         <li><span style='font-size: 18px;'>Want to add more pages? Take a look at the Pages menu.</span></li>         <li><span style='font-size: 18px;'>Want more components on your page? Drag and drop components from the Components panel.</span></li>         <li><span style='font-size: 18px;'>Want your users to see your company logo? Head on over to the Theme panel.</span></li>         <li><span style='font-size: 18px;'>Refine the look of your site with a custom theme layout. See the Experience Cloud Developer Guide.</span></li>     </ol> </div>"
+      },
+      "componentName" : "forceCommunity:richTextInline",
+      "id" : "0a57c3e8-7970-4f69-8f1c-d3d8e5ad9013",
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "a6dd08ac-c9fd-4f28-bd7b-9bc46fdf8167",
+    "regionName" : "content",
+    "type" : "region"
+  }, {
+    "id" : "ed4adeac-29fb-4c89-bd01-284f025af4c7",
+    "regionName" : "footer",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "customHeadTags" : "",
+        "description" : "",
+        "title" : "Home"
+      },
+      "componentName" : "forceCommunity:seoAssistant",
+      "id" : "eccbb9a0-b846-49bf-952d-197adacc1c8d",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "b98f2586-3ff0-424c-b02c-3d7270cf2caf",
+    "regionName" : "sfdcHiddenRegion",
+    "type" : "region"
+  } ],
+  "themeLayoutType" : "Inner",
+  "type" : "view",
+  "viewType" : "home"
+}

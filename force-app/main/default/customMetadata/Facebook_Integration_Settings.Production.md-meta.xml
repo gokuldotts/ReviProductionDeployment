@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Production</label>
+    <protected>false</protected>
+    <values>
+        <field>Conversion_API_Token__c</field>
+        <value xsi:type="xsd:string">EAAM2bnygajEBQ5367mwA8ZAoC5btxBkr0PfppZBrVXIXFZBn8zIfuSFzYsR730bZC4XS5xrcZC6S9IIZCZBlf9HMv9jr4aFpUnGiewkJO3MHwXJP4QTcFGVKPqyL6SwKhTVKCMNZBxwc1jEgkVNX8eY3OFF6DCH9SqBt694HWq2t3H67tZBZBRZA94yf3tPmDWWMqKiDHTRGZBVre04ZBESrNNfzSw9z0J7oNAQPZBjjVZCHIq4</value>
+    </values>
+    <values>
+        <field>Page_Access_Token__c</field>
+        <value xsi:type="xsd:string">EAAM2bnygajEBQ0T6kEe9l6hN9K3DAT9ph4YirJe3ybMfQd3a3BkM0187gZASpRPtwo8wvH9s0gVvkLZAvdNMw8nZAjKvdPaeHqjsWXXw3ipduF22NZAs1c7BLqrehiohrfg6ZBVcU2U6UxLDZBR1BaAuZBJm9EJMFU4byFFt8SiRkABsu01j0OFmErc8qG9XoSDTlAZD</value>
+    </values>
+    <values>
+        <field>Pixel_ID__c</field>
+        <value xsi:type="xsd:string">1354027876356415</value>
+    </values>
+</CustomMetadata>

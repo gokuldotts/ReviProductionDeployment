@@ -299,7 +299,7 @@ public class OpportunityTriggerHelper {
     if(!contractsToInsert.isEmpty()){
         insert contractsToInsert;
     }
-}
+}*/
 
     public static void trackWonLostOpportunities(
     List<Opportunity> newList,
@@ -332,5 +332,5 @@ public class OpportunityTriggerHelper {
         if (!lostOppIds.isEmpty()) {
             FacebookConversionTracker.sendOpportunityLostConversion(lostOppIds);
         }
-    }*/
+    }
 }
