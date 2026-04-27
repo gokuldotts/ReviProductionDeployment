@@ -103,6 +103,11 @@ public class RoundRobinAssignmentHelper {
             if (!leadToUpdate.isEmpty()) {
                 Revi_Utility.ignoreLeadTrigger = true;
                 update leadToUpdate;
+                Set<Id> updatedLeadIds = new Set<Id>();
+                for (Lead l : leadToUpdate) {
+                    updatedLeadIds.add(l.Id);
+                }
+                LeadReassignmentHandler.resetTimerFuture(updatedLeadIds);
                 Revi_Utility.ignoreLeadTrigger = false;
             }
 

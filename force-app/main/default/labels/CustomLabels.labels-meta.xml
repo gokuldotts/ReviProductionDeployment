@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Default_Lead_Owner_Id</fullName>
+        <categories>Used to store default owner for lead in reassignment to avoid null case</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Default_Lead_Owner_Id</shortDescription>
+        <value>005Vs00000N6OSDIA3</value>
+    </labels>
+    <labels>
+        <fullName>Sales_Manager_Emails</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Sales Manager Emails</shortDescription>
+        <value>minel.fific@revirealty.com,marwa.habil@revirealty.com</value>
+    </labels>
+</CustomLabels>

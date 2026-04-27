@@ -50,6 +50,12 @@
 		<members>Round_Robin_User__c.Round_Robin_ID__c</members>
 		<members>Round_Robin_User__c.Total_Assigned_Count__c</members>
 		<members>Round_Robin_User__c.User__c</members>
+		<members>Lead.Inactivity_Timer_Active__c</members>
+        <members>Lead.Lead_Assignment_Time__c</members>
+        <members>Lead.Missed_By_Agent__c</members>
+        <members>Lead.Reminder_15_Sent__c</members>
+        <members>Lead.Warning_30_Sent__c</members>
+
 		<name>CustomField</name>
 	</types>
 	<types>
@@ -61,6 +67,12 @@
 		<members>Round_Robin_Config.Opportunity</members>
 		<name>CustomMetadata</name>
 	</types>
+	<types>
+        <members>Default_Lead_Owner_Id</members>
+        <members>Sales_Manager_Emails</members>
+        <name>CustomLabel</name>
+    </types>
+
 	<types>
 		<members>LeadRoundRobinIndex__c</members>
 		<members>Lead_Reassignment_History__c</members>

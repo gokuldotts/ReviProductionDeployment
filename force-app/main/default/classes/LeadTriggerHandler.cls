@@ -11,7 +11,7 @@ public class LeadTriggerHandler implements TriggerInterface{
     
     public void afterInsert(List<SObject> newList,Map<Id, SObject> oldMap) {
         LeadTriggerHelper.leadAssigments((List<Lead>) newList);
-     //LeadReassignmentHandler.startInactivityTimer((List<Lead>) newList);
+     LeadReassignmentHandler.startInactivityTimer((List<Lead>) newList);
 
     }
     
@@ -19,8 +19,8 @@ public class LeadTriggerHandler implements TriggerInterface{
     LeadTriggerHelper.updateFields((List<Lead>) newList, (Map<Id, Lead>) oldMap);
     LeadTriggerHelper.convertQualifiedLeads((List<Lead>) newList, (Map<Id, Lead>) oldMap);
     LeadTriggerHelper.convertedLeadsFromMeta((List<Lead>) newList, (Map<Id, Lead>) oldMap);
-    //LeadReassignmentHandler.handleLeadUpdate((List<Lead>) newList, (Map<Id, Lead>) oldMap);
-    //LeadReassignmentHandler.killTimerOnActivity((List<Lead>) newList, (Map<Id, Lead>) oldMap);
+    LeadReassignmentHandler.handleLeadUpdate((List<Lead>) newList, (Map<Id, Lead>) oldMap);
+    LeadReassignmentHandler.killTimerOnActivity((List<Lead>) newList, (Map<Id, Lead>) oldMap);
     }
     
     public void beforeDelete(List<SObject> oldList, Map<Id, SObject> oldMap) {}
