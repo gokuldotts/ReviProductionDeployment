@@ -586,6 +586,6 @@ public without sharing class LeadReassignmentHandler {
             emails.add(mail);
         }
         System.debug('Initial Alert Emails to send: ' + emails.size());
-        if (!emails.isEmpty()) Messaging.sendEmail(emails, false);
+        //if (!emails.isEmpty()) Messaging.sendEmail(emails, false);
     }
 }
