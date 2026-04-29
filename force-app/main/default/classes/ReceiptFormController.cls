@@ -135,12 +135,16 @@ public class ReceiptFormController {
                 if (ch.Name == 'Initial Oqood fees') {
                     hasInitialOqoodFees = true;
                 }
-               /* if (ch.Name == 'Admin Fee – ERES (5% VAT)') {
-                    hasAdminFee = true;
-                }*/
+
             }
+            List<Contract> existingContracts = [
+                SELECT Id 
+                FROM Contract 
+                WHERE Opportunity__c = :receipt.Opportunity__c
+                LIMIT 1
+            ];
             
-            if (hasInitialOqoodFees){// && hasAdminFee) {
+            if (hasInitialOqoodFees && existingContracts.isEmpty()){
                 system.debug('receipt.Opportunity__c-->'+receipt.Opportunity__c);
                 
                 Opportunity relatedOpp = [SELECT Id,AccountId,Unit__c,Unit__r.Building__c,Unit__r.Project__c
@@ -169,9 +173,6 @@ public class ReceiptFormController {
         if(receipt.Receipt_Type__c == 'Payment' && receipt.Type__c != 'Charges'){
             calculatePayment(receipt);
         }
-        /*else{
-calculateRefundPayment(receipt);
-}*/
         return receipt;
     }
     

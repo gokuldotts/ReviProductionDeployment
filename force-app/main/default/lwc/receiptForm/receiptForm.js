@@ -23,7 +23,7 @@ import TOTAL_UNIT_PRICE from '@salesforce/schema/Opportunity.Total_Unit_Price__c
 import TOTAL_REMAINING_AMOUNT from '@salesforce/schema/Opportunity.Total_Remaining_Amount__c';
 import IS_BOOKING_PAID from '@salesforce/schema/Opportunity.Is_Booking_Amount_Paid__c';
 import IS_RESERVATION_PAID from '@salesforce/schema/Opportunity.Is_Reservation_Amount_Paid__c';
-import IS_TOTAL_CHARHES_PAID from '@salesforce/schema/Opportunity.Is_Total_Charges_Paid__c';
+//import IS_TOTAL_CHARHES_PAID from '@salesforce/schema/Opportunity.Is_Total_Charges_Paid__c';
 import USER_ID from '@salesforce/user/Id';
 import PROFILE_NAME_FIELD from '@salesforce/schema/User.Profile.Name';
 
@@ -37,8 +37,8 @@ const oppFields = [
     TOTAL_UNIT_PRICE,
     TOTAL_REMAINING_AMOUNT,
     IS_BOOKING_PAID,
-    IS_RESERVATION_PAID,
-    IS_TOTAL_CHARHES_PAID
+    IS_RESERVATION_PAID
+    //IS_TOTAL_CHARHES_PAID
 ];
 
 export default class ReceiptForm extends NavigationMixin(LightningElement) {
@@ -143,8 +143,8 @@ export default class ReceiptForm extends NavigationMixin(LightningElement) {
                 TotalUnitPrice: new Intl.NumberFormat('en-IN').format(data.fields.Total_Unit_Price__c.value || 0),
                 TotalRemainingAmount: new Intl.NumberFormat('en-IN').format(data.fields.Total_Remaining_Amount__c.value || 0),
                 IsBookingAmountPaid: data.fields.Is_Booking_Amount_Paid__c.value,
-                IsReservationAmountPaid: data.fields.Is_Reservation_Amount_Paid__c.value,
-                IsTotalChargesPaid: data.fields.Is_Total_Charges_Paid__c.value
+                IsReservationAmountPaid: data.fields.Is_Reservation_Amount_Paid__c.value
+              //  IsTotalChargesPaid: data.fields.Is_Total_Charges_Paid__c.value
             };
             let totalPaid = this.opportunity.TotalPaidAmount || 0;
             let booking = this.opportunity.BookingAmount || 0;
@@ -374,10 +374,10 @@ export default class ReceiptForm extends NavigationMixin(LightningElement) {
             return;
         }
 
-        if (this.type === 'Charges' && this.opportunity.IsTotalChargesPaid === true) {
-            this.showError('Charges are already paid for this unit.');
-            return;
-        }
+        // if (this.type === 'Charges' && this.opportunity.IsTotalChargesPaid === true) {
+        //     this.showError('Charges are already paid for this unit.');
+        //     return;
+        // }
 
         if (this.type === 'Installment' && Number(this.amount) > Number(this.opportunity.TotalRemainingAmount)
             && this.opportunity.TotalRemainingAmount != 0) {
@@ -448,7 +448,8 @@ export default class ReceiptForm extends NavigationMixin(LightningElement) {
         sendReceiptToCustomer({ receiptId: this.receiptId, opportunityId: this.recordId })
             .then(() => {
                 this.showSuccess('Payment receipt sent to the customer successfully.');
-                this.dispatchEvent(new CloseActionScreenEvent());
+                //this.dispatchEvent(new CloseActionScreenEvent());
+                this.handleClosePreview();
             })
             .catch((error) => {
                 this.showError(error.message || 'Failed to send receipt email.');
@@ -483,5 +484,12 @@ export default class ReceiptForm extends NavigationMixin(LightningElement) {
                 variant: 'success'
             })
         );
+    }
+    handleClosePreview() {
+    this.dispatchEvent(new CloseActionScreenEvent());
+
+    setTimeout(() => {
+        window.location.reload();
+    }, 500);
     }
 }

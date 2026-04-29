@@ -111,14 +111,15 @@ public with sharing class CreateInstallmentController {
         if(!existingCharges.isEmpty()){
             delete existingCharges;
         }
-        Opportunity opp = [SELECT Id, Unit_Amount__c, Payment_Type__c FROM Opportunity WHERE Id =:oppId];
+        Opportunity opp = [SELECT Id, Unit_Amount__c, Payment_Type__c,Total_Unit_Price__c FROM Opportunity WHERE Id =:oppId];
             for (Charge__c charge : allCharges) {
                 Decimal finalAmount = charge.Total_Amount_Incl_VAT__c;
                 if (charge.Name == 'Initial Oqood Fees') {
-                    finalAmount =  opp.Unit_Amount__c/100*4 + charge.ERES_Fee__c;
+                    finalAmount =  opp.Total_Unit_Price__c/100*4;
                 }
                 
-                if (opp.Payment_Type__c == 'Cash' && charge.Charge_Type__c == 'Cash Charge'){
+                if (opp.Payment_Type__c == 'Cash' && charge.Charge_Type__c == 'Common Charge' || 
+                        charge.Charge_Type__c == 'Cash Charge'){
                     relatedOppChargeList.add(new Opportunity_Charge__c(
                         Opportunity__c = opp.Id,
                         Charge__c = charge.Id,
@@ -127,7 +128,8 @@ public with sharing class CreateInstallmentController {
                     )); 
                 }
                 if(opp.Payment_Type__c == 'Mortgage'){
-                    if(charge.Name == 'Mortgage Registration Fee') {
+                    if(charge.Charge_Type__c == 'Common Charge' || 
+                        charge.Charge_Type__c == 'Mortgage Charge') {
                         finalAmount =  opp.Mortgage_Amount__c/100*0.25;
                     }
                     relatedOppChargeList.add(new Opportunity_Charge__c(

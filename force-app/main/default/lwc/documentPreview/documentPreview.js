@@ -11,6 +11,8 @@ export default class DocumentPreview extends NavigationMixin(LightningElement) {
     @track file;
     pollingAttempts = 0;
     maxAttempts = 5;
+    isApproval = false;
+    showApprovalMessage = false;
 
     connectedCallback() {
         // Wait 10 seconds before starting
@@ -20,20 +22,29 @@ export default class DocumentPreview extends NavigationMixin(LightningElement) {
     }
 
     fetchLatestFile() {
-        getLatestFile({ recordId: this.recordId,documentName:this.documentName})
-            .then(result => {
-                this.file = result;
-                if (this.file?.Id) {
-                    this.fileId = this.file.ContentDocumentId;
-                    this.attachmentId = this.file.Id;
-                    this.previewHandler();
-                    this.isPreviewAvailable = true;
-                    //this.vfPageURL = `${window.location.origin}/sfc/servlet.shepherd/version/renditionDownload?rendition=THUMB720BY480&versionId=${this.fileId}`;
-                }
-            })
-            .catch(error => {
-                console.error('Error fetching latest file:', error);
-            });
+    getLatestFile({ recordId: this.recordId, documentName: this.documentName })
+        .then(result => {
+
+            this.file = result.file;
+            this.isApproval = result.isReservationInApproval;
+
+            if (this.isApproval) {
+                this.isPreviewAvailable = false;
+                this.showApprovalMessage = true;
+                return;
+            }
+
+            if (this.file?.Id) {
+                this.fileId = this.file.ContentDocumentId;
+                this.attachmentId = this.file.Id;
+                this.previewHandler();
+                this.isPreviewAvailable = true;
+                this.showApprovalMessage = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching latest file:', error);
+        });
     }
 
     previewHandler(event){

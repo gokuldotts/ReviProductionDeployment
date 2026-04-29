@@ -16,7 +16,7 @@ public class ReceiptFormControllerTest {
         );
         
         Product2 prod = new Product2(
-            Name = 'Test Unit',
+            Name = '123',
             IsActive = true
         );
         insert prod;
@@ -211,7 +211,7 @@ System.assertEquals(true, updatedCharges[0].Is_Charges_Paid__c);
         insert acc;
         
         Product2 prod = new Product2(
-            Name = 'Contract Unit',
+            Name = '234',
             IsActive = true
         );
         insert prod;

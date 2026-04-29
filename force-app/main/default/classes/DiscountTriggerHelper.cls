@@ -61,10 +61,13 @@ public class DiscountTriggerHelper {
                 oppId.add(dis.Opportunity__c);
             }
         }
-        
+        DiscountTriggerHelper.createCharges(oppId);
+    }
+        @future
+        public static void createCharges(Set<Id> oppId){
         List<Opportunity_Charge__c> relatedOppChargeList = new List<Opportunity_Charge__c>();
         List<Charge__c> allCharges = [SELECT Id,Name,ERES_Fee__c,Total_Amount_Incl_VAT__c,Amount__c, Charge_Type__c FROM Charge__c];
-        List<Opportunity> allProcessOpp = [SELECT Id, Unit_Amount__c, Payment_Type__c,Mortgage_Amount__c FROM Opportunity WHERE Id IN :oppId];
+        List<Opportunity> allProcessOpp = [SELECT Id, Unit_Amount__c, Payment_Type__c,Mortgage_Amount__c,Total_Unit_Price__c FROM Opportunity WHERE Id IN :oppId];
         List<Opportunity_Charge__c> existingCharges = [SELECT Id FROM Opportunity_Charge__c WHERE Opportunity__c IN: oppId];
         if(!existingCharges.isEmpty()){
             delete existingCharges;
@@ -100,16 +103,20 @@ public class DiscountTriggerHelper {
         }*/
         for (Opportunity opp : allProcessOpp) {
             for (Charge__c charge : allCharges) {
-                
-                Decimal finalAmount = charge.Total_Amount_Incl_VAT__c;
-                
-                // Special calculation
-                Decimal unitAmount = opp.Unit_Amount__c == null ? 0 : opp.Unit_Amount__c;
-                Decimal eresFee = charge.ERES_Fee__c == null ? 0 : charge.ERES_Fee__c;
-                
-                if (charge.Name == 'Initial Oqood Fees') {
-                    finalAmount = (unitAmount * 0.04) + eresFee;
+                Decimal finalAmount;
+                if(Charge.Total_Amount_Incl_VAT__c != null){
+                    finalAmount = charge.Total_Amount_Incl_VAT__c;
                 }
+                system.debug('finalAmount===>'+finalAmount);
+                
+                Decimal unitAmount = opp.Total_Unit_Price__c == null ? 0 : opp.Total_Unit_Price__c;
+                system.debug('unitAmount===>'+unitAmount);
+                Decimal eresFee = charge.ERES_Fee__c == null ? 0 : charge.ERES_Fee__c;
+                system.debug('eresFee===>'+eresFee);
+                if (charge.Name == 'Initial Oqood Fees') {
+                    finalAmount = unitAmount * 0.04;
+                }
+                system.debug('finalAmount===>'+finalAmount);
                 
                 Boolean shouldAdd = false;
                 
@@ -129,6 +136,7 @@ public class DiscountTriggerHelper {
                             if (charge.Name == 'Mortgage Registration Fee' && opp.Mortgage_Amount__c != null) {
                                 finalAmount = opp.Mortgage_Amount__c * 0.0025;
                             }
+                            system.debug('finalAmount Mortgage===>'+finalAmount);
                         }
                 }
                 

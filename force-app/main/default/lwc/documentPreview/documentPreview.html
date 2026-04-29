@@ -3,7 +3,18 @@
         <span>Click here to </span>
         <span><lightning-button variant="base" label="Preview Document" title="Preview Document" onclick={previewHandler} class="slds-m-left_x-small"></lightning-button></span>
     </template>
+<template if:true={showApprovalMessage}>
+    <lightning-icon 
+        icon-name="utility:info" 
+        size="small" 
+        class="icon">
+    </lightning-icon>
+    <p>Reservation is sent for approval.</p>
+</template>
+
+<template if:false={showApprovalMessage}>
     <template if:false={isPreviewAvailable}>
         <p>Loading preview...</p>
     </template>
+</template>
 </template>

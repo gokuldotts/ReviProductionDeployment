@@ -484,21 +484,6 @@
             </connector>
             <label>If Null</label>
         </rules>
-        <rules>
-            <name>First_Purchaser_Share_Empty</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Opportunity.First_Purchaser_Share__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>First_Purchaser_Message_Screen</targetReference>
-            </connector>
-            <label>First Purchaser Share Empty</label>
-        </rules>
     </decisions>
     <decisions>
         <name>Check_Documents</name>
@@ -848,7 +833,7 @@
             <field>Sequence_Number__c</field>
             <operator>EqualTo</operator>
             <value>
-                <numberValue>1.0</numberValue>
+                <numberValue>0.0</numberValue>
             </value>
         </filters>
         <inputAssignments>
@@ -1353,31 +1338,6 @@
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <storeOutputAutomatically>true</storeOutputAutomatically>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
-        </fields>
-        <nextOrFinishButtonLabel>Done</nextOrFinishButtonLabel>
-        <showFooter>true</showFooter>
-        <showHeader>false</showHeader>
-    </screens>
-    <screens>
-        <name>First_Purchaser_Message_Screen</name>
-        <label>First Purchaser Message Screen</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <allowBack>false</allowBack>
-        <allowFinish>true</allowFinish>
-        <allowPause>false</allowPause>
-        <fields>
-            <name>First_Purchaser_Error_Message</name>
-            <fieldText>&lt;p style=&quot;text-align: center;&quot;&gt;&lt;strong style=&quot;color: rgb(255, 5, 26);&quot;&gt;First Purchaser Share Is Missing. Please Enter First Purchaser Share&lt;/strong&gt;&lt;/p&gt;</fieldText>
-            <fieldType>DisplayText</fieldType>
             <styleProperties>
                 <verticalAlignment>
                     <stringValue>top</stringValue>
