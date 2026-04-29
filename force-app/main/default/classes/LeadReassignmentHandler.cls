@@ -52,7 +52,7 @@ public without sharing class LeadReassignmentHandler {
             Boolean ownerChanged = l.OwnerId != old.OwnerId;
             Boolean statusReset  = l.Status == 'New'
                                    && old.Status != 'New'
-                                   && l.Follow_up_Status__c == 'Not contacted to the customer';
+                                   && l.Follow_up_Status__c != 'Not contacted to the customer';
             if ((ownerChanged || statusReset) && !l.IsConverted) {
                 leadIds.add(l.Id);
             }
@@ -477,6 +477,7 @@ public without sharing class LeadReassignmentHandler {
             l.Inactivity_Timer_Active__c = true;
             l.Reminder_15_Sent__c        = false;
             l.Warning_30_Sent__c         = false;
+            l.Lead_Assignment_Time__c    = DateTime.now(); // ← THIS IS THE CRITICAL FIX
             leadsToUpdate.add(l);
         }
 
