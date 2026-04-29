@@ -2,7 +2,6 @@ public class RoundRobinAssignmentHelper {
     public static void assignToAgent(String objectName, List<SObject> records) {
         if (records.isEmpty()) return;
 
-        // Check if Round Robin is enabled for this object
         List<Round_Robin_Config__mdt> configs = [
             SELECT Object_Name__c, Is_Enabled__c 
             FROM Round_Robin_Config__mdt 
@@ -18,97 +17,138 @@ public class RoundRobinAssignmentHelper {
         System.debug('newLeads --> ' + newLeads);
 
         try {
-        // ── Re-query to get RecordTypeId safely ──
-        Set<Id> leadIds = new Map<Id, Lead>(newLeads).keySet();
-        Map<Id, Id> leadToRecordTypeId = new Map<Id, Id>();
-        for (Lead l : [
-            SELECT Id, RecordTypeId
-            FROM Lead
-            WHERE Id IN :leadIds
-        ]) {
-            leadToRecordTypeId.put(l.Id, l.RecordTypeId);
-        }
-
-        // Step 1: Fetch Custom Metadata Rules
-        List<Round_Robin_Assignment_Rule__mdt> leadRules = [
-            SELECT Object_Type__c, Profile__c, Record_Type__c 
-            FROM Round_Robin_Assignment_Rule__mdt 
-            WHERE Object_Type__c = :objectName
-        ];
-        Map<String, String> leadTypeToProfileMap = new Map<String, String>();
-        for (Round_Robin_Assignment_Rule__mdt rule : leadRules) {
-            if (!String.isBlank(rule.Record_Type__c)) {
-                leadTypeToProfileMap.put(rule.Record_Type__c, rule.Profile__c);
+            // ── Re-query to get RecordTypeId safely ──
+            Set<Id> leadIds = new Map<Id, Lead>(newLeads).keySet();
+            Map<Id, Id> leadToRecordTypeId = new Map<Id, Id>();
+            for (Lead l : [
+                SELECT Id, RecordTypeId
+                FROM   Lead
+                WHERE  Id IN :leadIds
+            ]) {
+                leadToRecordTypeId.put(l.Id, l.RecordTypeId);
             }
-        }
 
-        // Step 2: Group leads by profile
-        Map<String, List<Lead>> profileToLeadsMap = new Map<String, List<Lead>>();
-        Map<Id, Schema.RecordTypeInfo> recordTypeInfoMap = Schema.SObjectType.Lead.getRecordTypeInfosById();
-
-        for (Lead l : newLeads) {
-            Id rtId = leadToRecordTypeId.get(l.Id);                          // safe lookup
-            Schema.RecordTypeInfo rtInfo = rtId != null ? recordTypeInfoMap.get(rtId) : null;
-            String leadType = rtInfo != null ? rtInfo.getName() : '';
-            System.debug('leadType --> ' + leadType);
-            String profile = leadTypeToProfileMap.get(leadType);
-            System.debug('profile --> ' + profile);
-
-            if (profile != null) {
-                if (!profileToLeadsMap.containsKey(profile)) {
-                    profileToLeadsMap.put(profile, new List<Lead>());
+            // Step 1: Build Record Type → List<Profile> (fixes overwrite bug)
+            List<Round_Robin_Assignment_Rule__mdt> leadRules = [
+                SELECT Object_Type__c, Profile__c, Record_Type__c 
+                FROM   Round_Robin_Assignment_Rule__mdt 
+                WHERE  Object_Type__c = :objectName
+            ];
+            Map<String, List<String>> leadTypeToProfilesMap = new Map<String, List<String>>();
+            for (Round_Robin_Assignment_Rule__mdt rule : leadRules) {
+                if (!String.isBlank(rule.Record_Type__c) && !String.isBlank(rule.Profile__c)) {
+                    if (!leadTypeToProfilesMap.containsKey(rule.Record_Type__c)) {
+                        leadTypeToProfilesMap.put(rule.Record_Type__c, new List<String>());
+                    }
+                    leadTypeToProfilesMap.get(rule.Record_Type__c).add(rule.Profile__c);
                 }
-                profileToLeadsMap.get(profile).add(l);
             }
-        }
+            System.debug('leadTypeToProfilesMap --> ' + leadTypeToProfilesMap);
 
-            // Step 3: Query Round Robin Users for all profiles
-            Set<String> profileNames = profileToLeadsMap.keySet();
+            // Step 2: Determine all eligible profiles across all leads
+            Map<Id, Schema.RecordTypeInfo> recordTypeInfoMap = Schema.SObjectType.Lead.getRecordTypeInfosById();
+            Set<String> profilesNeeded = new Set<String>();
+            Map<Id, List<String>> leadToProfiles = new Map<Id, List<String>>();
+
+            for (Lead l : newLeads) {
+                Id rtId = leadToRecordTypeId.get(l.Id);
+                Schema.RecordTypeInfo rtInfo = rtId != null ? recordTypeInfoMap.get(rtId) : null;
+                String leadType = rtInfo != null ? rtInfo.getName() : '';
+                System.debug('leadType --> ' + leadType);
+
+                List<String> profiles = leadTypeToProfilesMap.get(leadType);
+                System.debug('profiles --> ' + profiles);
+
+                if (profiles != null && !profiles.isEmpty()) {
+                    leadToProfiles.put(l.Id, profiles);
+                    profilesNeeded.addAll(profiles);
+                }
+            }
+            System.debug('profilesNeeded --> ' + profilesNeeded);
+
+            // Step 3: Query Round Robin users for all eligible profiles
             Map<String, List<Round_Robin_User__c>> profileToUsersMap = new Map<String, List<Round_Robin_User__c>>();
+            // Master map — single source of truth, reflects in-memory count updates
+            Map<Id, Round_Robin_User__c> masterUserMap = new Map<Id, Round_Robin_User__c>();
 
-            if (!profileNames.isEmpty()) {
-                List<Round_Robin_User__c> allUsers = [SELECT Id, User__c, Total_Assigned_Count__c, Priority__c, Profile__c
-                    FROM Round_Robin_User__c WHERE IsActive__c = true AND Object_Name__c = :objectName
-                    AND Profile__c IN :profileNames ORDER BY Total_Assigned_Count__c ASC, CreatedDate ASC];
-
-                for (Round_Robin_User__c user : allUsers) {
-                system.debug('user-->'+user);
-                system.debug('user.Profile__c-->'+user.Profile__c);
-                    if (!profileToUsersMap.containsKey(user.Profile__c)) {
-                        profileToUsersMap.put(user.Profile__c, new List<Round_Robin_User__c>());
+            if (!profilesNeeded.isEmpty()) {
+                List<Round_Robin_User__c> allUsers = [
+                    SELECT Id, User__c, Total_Assigned_Count__c, Priority__c, Profile__c
+                    FROM   Round_Robin_User__c
+                    WHERE  IsActive__c    = true
+                    AND    Object_Name__c = :objectName
+                    AND    Profile__c    IN :profilesNeeded
+                    ORDER BY Total_Assigned_Count__c ASC, CreatedDate ASC
+                ];
+                for (Round_Robin_User__c u : allUsers) {
+                    System.debug('user --> ' + u);
+                    if (!profileToUsersMap.containsKey(u.Profile__c)) {
+                        profileToUsersMap.put(u.Profile__c, new List<Round_Robin_User__c>());
                     }
-                    profileToUsersMap.get(user.Profile__c).add(user);
+                    profileToUsersMap.get(u.Profile__c).add(u);
+                    masterUserMap.put(u.Id, u); // register in master map
                 }
-                system.debug('profileToUsersMap-->'+profileToUsersMap);
+                System.debug('profileToUsersMap --> ' + profileToUsersMap);
             }
 
-            // Step 4: Assign leads to users round-robin style
-            List<Lead> leadToUpdate = new List<Lead>();
+            // Step 4: Assign leads — merge users across profiles, re-sort per lead by live count
+            List<Lead>       leadToUpdate      = new List<Lead>();
             Map<Id, Integer> userAssignmentMap = new Map<Id, Integer>();
+            Set<Id>          assignedLeadIds   = new Set<Id>();
 
-            for (String profile : profileToLeadsMap.keySet()) {
-                List<Lead> leads = profileToLeadsMap.get(profile);
-                List<Round_Robin_User__c> users = profileToUsersMap.get(profile);
+            for (Lead lead : newLeads) {
+                if (assignedLeadIds.contains(lead.Id)) continue;
 
-                if (users == null || users.isEmpty()) continue;
+                List<String> profiles = leadToProfiles.get(lead.Id);
+                if (profiles == null || profiles.isEmpty()) continue;
 
-                Integer userIndex = 0;
-                for (Lead lead : leads) {
-                    Round_Robin_User__c assignedUser = users[userIndex];
-                    leadToUpdate.add(new Lead(
-                        Id = lead.Id,
-                        OwnerId = assignedUser.User__c,
-                        Lead_Agent__c = assignedUser.User__c
-                    ));
-
-                    userAssignmentMap.put(assignedUser.Id,userAssignmentMap.containsKey(assignedUser.Id) ? userAssignmentMap.get(assignedUser.Id) + 1: 1
-                    );
-
-                    userIndex = (userIndex + 1);
-                    if (userIndex >= users.size()) {
-                        userIndex = 0; 
+                // Collect eligible RR User Ids across all profiles for this lead
+                Set<Id> eligibleRRIds = new Set<Id>();
+                for (String profile : profiles) {
+                    if (profileToUsersMap.containsKey(profile)) {
+                        for (Round_Robin_User__c u : profileToUsersMap.get(profile)) {
+                            eligibleRRIds.add(u.Id);
+                        }
                     }
                 }
+                if (eligibleRRIds.isEmpty()) continue;
+
+                // Build eligible list from masterUserMap so counts are always current
+                List<Round_Robin_User__c> eligibleUsers = new List<Round_Robin_User__c>();
+                for (Id rrId : eligibleRRIds) {
+                    eligibleUsers.add(masterUserMap.get(rrId));
+                }
+
+                // ── Re-sort by current in-memory Total_Assigned_Count__c ASC ──
+                eligibleUsers.sort(new RRUserComparator());
+
+                // Pick user with lowest current count
+                Round_Robin_User__c assignedUser = eligibleUsers[0];
+
+                leadToUpdate.add(new Lead(
+                    Id            = lead.Id,
+                    OwnerId       = assignedUser.User__c,
+                    Lead_Agent__c = assignedUser.User__c
+                ));
+                assignedLeadIds.add(lead.Id);
+
+                // ── Increment in-memory count immediately so next lead picks correctly ──
+                assignedUser.Total_Assigned_Count__c =
+                    (assignedUser.Total_Assigned_Count__c != null
+                        ? assignedUser.Total_Assigned_Count__c
+                        : 0) + 1;
+
+                userAssignmentMap.put(
+                    assignedUser.Id,
+                    userAssignmentMap.containsKey(assignedUser.Id)
+                        ? userAssignmentMap.get(assignedUser.Id) + 1
+                        : 1
+                );
+
+                System.debug('Lead ' + lead.Id 
+                    + ' → User: ' + assignedUser.User__c 
+                    + ' | Profile: ' + assignedUser.Profile__c 
+                    + ' | New Count: ' + assignedUser.Total_Assigned_Count__c);
             }
 
             // Step 5: Update leads
@@ -126,24 +166,37 @@ public class RoundRobinAssignmentHelper {
             System.debug('leadToUpdate ---> ' + leadToUpdate);
             System.debug('userAssignmentMap ---> ' + userAssignmentMap);
 
-            // Step 6: Update user assignment counts
+            // Step 6: Update user assignment counts in DB
             List<Round_Robin_User__c> rrUsersListToUpdate = new List<Round_Robin_User__c>();
-            for (String profile : profileToUsersMap.keySet()) {
-                for (Round_Robin_User__c user : profileToUsersMap.get(profile)) {
-                    if (userAssignmentMap.containsKey(user.Id)) {
-                        user.Total_Assigned_Count__c += userAssignmentMap.get(user.Id);
-                        rrUsersListToUpdate.add(user);
-                    }
+            for (Id rrId : userAssignmentMap.keySet()) {
+                Round_Robin_User__c u = masterUserMap.get(rrId);
+                if (u != null) {
+                    rrUsersListToUpdate.add(u); // already has updated count from Step 4
                 }
             }
-
             if (!rrUsersListToUpdate.isEmpty()) {
                 update rrUsersListToUpdate;
             }
 
         } catch (Exception ex) {
-            insert ErrorLogHelper.createLog('RoundRobinAssignmentHelper', 'assignToAgent',ex.getMessage(), ex.getTypeName(), 'Exception', ex.getLineNumber()
+            insert ErrorLogHelper.createLog(
+                'RoundRobinAssignmentHelper', 'assignToAgent',
+                ex.getMessage(), ex.getTypeName(), 'Exception', ex.getLineNumber()
             );
+        }
+    }
+
+    // ── Comparator: sort by Total_Assigned_Count__c ASC ──
+    public class RRUserComparator implements Comparator<Round_Robin_User__c> {
+        public Integer compare(Round_Robin_User__c a, Round_Robin_User__c b) {
+            Decimal countA = a.Total_Assigned_Count__c != null ? a.Total_Assigned_Count__c : 0;
+            Decimal countB = b.Total_Assigned_Count__c != null ? b.Total_Assigned_Count__c : 0;
+
+            if (countA < countB) return -1;
+            if (countA > countB) return 1;
+
+            // ── Tiebreaker: use Id (stable, always unique) ──
+            return a.Id < b.Id ? -1 : (a.Id > b.Id ? 1 : 0);
         }
     }
 }
