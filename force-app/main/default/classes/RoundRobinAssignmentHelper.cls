@@ -18,37 +18,49 @@ public class RoundRobinAssignmentHelper {
         System.debug('newLeads --> ' + newLeads);
 
         try {
-            // Step 1: Fetch Custom Metadata Rules - mapping source to profile
-            List<Round_Robin_Assignment_Rule__mdt> leadRules = [SELECT Object_Type__c, Profile__c, Record_Type__c 
-                FROM Round_Robin_Assignment_Rule__mdt WHERE Object_Type__c = :objectName ];
-                 system.debug('leadRules-->'+leadRules);
-            //Map<String, String> sourceToProfileMap = new Map<String, String>();
-            Map<String, String> leadTypeToProfileMap = new Map<String, String>();
-            for (Round_Robin_Assignment_Rule__mdt rule : leadRules) {
-                if (!String.isBlank(rule.Record_Type__c)) {
-                    //sourceToProfileMap.put(rule.Record_Type__c.toLowerCase(), rule.Profile__c);
-                    leadTypeToProfileMap.put(rule.Record_Type__c, rule.Profile__c);
-                }
-            }
+        // ── Re-query to get RecordTypeId safely ──
+        Set<Id> leadIds = new Map<Id, Lead>(newLeads).keySet();
+        Map<Id, Id> leadToRecordTypeId = new Map<Id, Id>();
+        for (Lead l : [
+            SELECT Id, RecordTypeId
+            FROM Lead
+            WHERE Id IN :leadIds
+        ]) {
+            leadToRecordTypeId.put(l.Id, l.RecordTypeId);
+        }
 
-            // Step 2: Group leads by profile
-            Map<String, List<Lead>> profileToLeadsMap = new Map<String, List<Lead>>();
-            Map<Id, Schema.RecordTypeInfo> recordTypeInfoMap = Schema.SObjectType.Lead.getRecordTypeInfosById();
-            for (Lead l : newLeads) {
-               // String source = l.LeadSource != null ? l.LeadSource.toLowerCase() : '';
-                Schema.RecordTypeInfo rtInfo = recordTypeInfoMap.get(l.RecordTypeId);
-                String leadType = rtInfo.getName();
-                system.debug('leadType-->'+leadType);
-                String profile = leadTypeToProfileMap.get(leadType);
-                system.debug('profile-->'+profile);
-
-                if (profile != null) {
-                    if (!profileToLeadsMap.containsKey(profile)) {
-                        profileToLeadsMap.put(profile, new List<Lead>());
-                    }
-                    profileToLeadsMap.get(profile).add(l);
-                }
+        // Step 1: Fetch Custom Metadata Rules
+        List<Round_Robin_Assignment_Rule__mdt> leadRules = [
+            SELECT Object_Type__c, Profile__c, Record_Type__c 
+            FROM Round_Robin_Assignment_Rule__mdt 
+            WHERE Object_Type__c = :objectName
+        ];
+        Map<String, String> leadTypeToProfileMap = new Map<String, String>();
+        for (Round_Robin_Assignment_Rule__mdt rule : leadRules) {
+            if (!String.isBlank(rule.Record_Type__c)) {
+                leadTypeToProfileMap.put(rule.Record_Type__c, rule.Profile__c);
             }
+        }
+
+        // Step 2: Group leads by profile
+        Map<String, List<Lead>> profileToLeadsMap = new Map<String, List<Lead>>();
+        Map<Id, Schema.RecordTypeInfo> recordTypeInfoMap = Schema.SObjectType.Lead.getRecordTypeInfosById();
+
+        for (Lead l : newLeads) {
+            Id rtId = leadToRecordTypeId.get(l.Id);                          // safe lookup
+            Schema.RecordTypeInfo rtInfo = rtId != null ? recordTypeInfoMap.get(rtId) : null;
+            String leadType = rtInfo != null ? rtInfo.getName() : '';
+            System.debug('leadType --> ' + leadType);
+            String profile = leadTypeToProfileMap.get(leadType);
+            System.debug('profile --> ' + profile);
+
+            if (profile != null) {
+                if (!profileToLeadsMap.containsKey(profile)) {
+                    profileToLeadsMap.put(profile, new List<Lead>());
+                }
+                profileToLeadsMap.get(profile).add(l);
+            }
+        }
 
             // Step 3: Query Round Robin Users for all profiles
             Set<String> profileNames = profileToLeadsMap.keySet();

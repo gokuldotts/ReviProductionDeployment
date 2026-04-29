@@ -79,7 +79,8 @@ public without sharing class LeadReassignmentHandler {
                 Status,
                 Follow_up_Status__c,
                 Original_Lead_Received_Date__c,
-                Owner.Email
+                Owner.Email,
+                Owner.Name
             FROM   Lead
             WHERE  Id IN :leadIds
             AND    IsConverted = false
@@ -275,6 +276,7 @@ public without sharing class LeadReassignmentHandler {
             mail.setSubject(subject);
             mail.setHtmlBody(
                 '<div style="font-family:Arial;font-size:13px;">' +
+                '<p>Hi ' + escNull(l.Owner.Name) + ',</p>' + 
                 '<div style="background:' + bodyColor + ';color:#fff;padding:12px 16px;border-radius:4px 4px 0 0;">' +
                 '<strong>' + bodyHeading + '</strong></div>' +
                 '<table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;">' +
@@ -294,7 +296,7 @@ public without sharing class LeadReassignmentHandler {
             emails.add(mail);
         }
 
-        //if (!emails.isEmpty()) Messaging.sendEmail(emails, false);
+        if (!emails.isEmpty()) Messaging.sendEmail(emails, false);
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -303,38 +305,51 @@ public without sharing class LeadReassignmentHandler {
     // ─────────────────────────────────────────────────────────────
     private static void reassignLeads(List<Lead> overdueLeads) {
 
-        // Profile mapping from Custom Metadata
+        // ── Step 1: Build Record Type → List<Profile> map (supports multiple profiles per record type) ──
         List<Round_Robin_Assignment_Rule__mdt> leadRules = [
             SELECT Record_Type__c, Profile__c
             FROM   Round_Robin_Assignment_Rule__mdt
             WHERE  Object_Type__c = 'Lead'
         ];
-        Map<String, String> leadTypeToProfileMap = new Map<String, String>();
+        Map<String, List<String>> leadTypeToProfilesMap = new Map<String, List<String>>();
         for (Round_Robin_Assignment_Rule__mdt rule : leadRules) {
-            if (!String.isBlank(rule.Record_Type__c)) {
-                leadTypeToProfileMap.put(rule.Record_Type__c, rule.Profile__c);
+            if (!String.isBlank(rule.Record_Type__c) && !String.isBlank(rule.Profile__c)) {
+                if (!leadTypeToProfilesMap.containsKey(rule.Record_Type__c)) {
+                    leadTypeToProfilesMap.put(rule.Record_Type__c, new List<String>());
+                }
+                leadTypeToProfilesMap.get(rule.Record_Type__c).add(rule.Profile__c);
             }
         }
 
-        // Determine profile per lead
-        Map<Id, Schema.RecordTypeInfo> rtInfoMap = Schema.SObjectType.Lead.getRecordTypeInfosById();
-        Set<String>     profilesNeeded           = new Set<String>();
-        Map<Id, String> leadToProfile            = new Map<Id, String>();
+        // ── Step 2: Query RecordTypeId per lead ──
+        Map<Id, Id> leadToRecordTypeId = new Map<Id, Id>();
+        for (Lead l : [
+            SELECT Id, RecordTypeId
+            FROM   Lead
+            WHERE  Id IN :overdueLeads
+        ]) {
+            leadToRecordTypeId.put(l.Id, l.RecordTypeId);
+        }
+
+        // ── Step 3: Determine all eligible profiles per lead ──
+        Map<Id, Schema.RecordTypeInfo> rtInfoMap      = Schema.SObjectType.Lead.getRecordTypeInfosById();
+        Set<String>                    profilesNeeded = new Set<String>();
+        Map<Id, List<String>>          leadToProfiles = new Map<Id, List<String>>();
 
         for (Lead l : overdueLeads) {
-            Schema.RecordTypeInfo rtInfo = rtInfoMap.get(l.RecordTypeId);
+            Id rtId = leadToRecordTypeId.get(l.Id);
+            Schema.RecordTypeInfo rtInfo = rtId != null ? rtInfoMap.get(rtId) : null;
             String leadType = rtInfo != null ? rtInfo.getName() : '';
-            String profile  = leadTypeToProfileMap.get(leadType);
-            if (profile != null) {
-                leadToProfile.put(l.Id, profile);
-                profilesNeeded.add(profile);
+            List<String> profiles = leadTypeToProfilesMap.get(leadType);
+            if (profiles != null && !profiles.isEmpty()) {
+                leadToProfiles.put(l.Id, profiles);
+                profilesNeeded.addAll(profiles);
             }
         }
 
-        // ─── NEW: Fetch previously assigned user IDs per lead from history ───
+        // ── Step 4: Fetch previously assigned user IDs per lead from history ──
         Set<Id> leadIds = new Map<Id, Lead>(overdueLeads).keySet();
         Map<Id, Set<Id>> leadToPreviouslyAssignedUsers = new Map<Id, Set<Id>>();
-
         for (Lead_Reassignment_History__c hist : [
             SELECT Lead__c, New_Owner__c
             FROM   Lead_Reassignment_History__c
@@ -345,9 +360,8 @@ public without sharing class LeadReassignmentHandler {
             }
             leadToPreviouslyAssignedUsers.get(hist.Lead__c).add(hist.New_Owner__c);
         }
-        // ─────────────────────────────────────────────────────────────────────
 
-        // Fetch Round Robin users
+        // ── Step 5: Fetch Round Robin users for ALL eligible profiles ──
         Map<String, List<Round_Robin_User__c>> profileToUsersMap = new Map<String, List<Round_Robin_User__c>>();
         if (!profilesNeeded.isEmpty()) {
             List<Round_Robin_User__c> allUsers = [
@@ -368,40 +382,46 @@ public without sharing class LeadReassignmentHandler {
 
         String defaultOwnerId = Label.Default_Lead_Owner_Id;
 
-        List<Lead_Reassignment_History__c> historyList   = new List<Lead_Reassignment_History__c>();
-        List<Lead>                         leadsToUpdate  = new List<Lead>();
-        Map<Id, Integer>                   userCountMap   = new Map<Id, Integer>();
+        List<Lead_Reassignment_History__c> historyList  = new List<Lead_Reassignment_History__c>();
+        List<Lead>                         leadsToUpdate = new List<Lead>();
+        Map<Id, Integer>                   userCountMap  = new Map<Id, Integer>();
 
         for (Lead l : overdueLeads) {
-            String previousOwnerId = l.OwnerId;
-            String profile         = leadToProfile.get(l.Id);
-            String nextOwnerId     = defaultOwnerId;
+            String      previousOwnerId = l.OwnerId;
+            String      nextOwnerId     = defaultOwnerId;
+            List<String> profiles       = leadToProfiles.get(l.Id);
 
-            if (profile != null && profileToUsersMap.containsKey(profile)) {
-                List<Round_Robin_User__c> users = profileToUsersMap.get(profile);
+            if (profiles != null && !profiles.isEmpty()) {
 
-                // ─── NEW: Build the set of users already assigned to this lead ───
+                // ── Flatten all eligible users across all profiles for this lead ──
+                List<Round_Robin_User__c> eligibleUsers = new List<Round_Robin_User__c>();
+                for (String profile : profiles) {
+                    if (profileToUsersMap.containsKey(profile)) {
+                        eligibleUsers.addAll(profileToUsersMap.get(profile));
+                    }
+                }
+
+                // ── Sort merged list by Total_Assigned_Count__c ASC ──
+                eligibleUsers.sort(new RRUserComparator());
+
+                // ── Build already-assigned set for this lead ──
                 Set<Id> alreadyAssigned = leadToPreviouslyAssignedUsers.containsKey(l.Id)
                     ? leadToPreviouslyAssignedUsers.get(l.Id)
                     : new Set<Id>();
+                alreadyAssigned.add((Id) previousOwnerId); // always exclude current owner
 
-                // Also exclude the current owner (previous owner of this reassignment)
-                alreadyAssigned.add((Id) previousOwnerId);
-
-                // Pass 1 — pick first user NOT in alreadyAssigned
+                // Pass 1 — pick first user NOT previously assigned to this lead
                 Round_Robin_User__c picked = null;
-                for (Round_Robin_User__c u : users) {
+                for (Round_Robin_User__c u : eligibleUsers) {
                     if (!alreadyAssigned.contains(u.User__c)) {
                         picked = u;
                         break;
                     }
                 }
 
-                // Pass 2 — all users have been assigned before; pick the one with
-                //           the lowest total count (first in the sorted list),
-                //           still skipping only the current owner
+                // Pass 2 — all users assigned before; pick lowest count, skip current owner only
                 if (picked == null) {
-                    for (Round_Robin_User__c u : users) {
+                    for (Round_Robin_User__c u : eligibleUsers) {
                         if (u.User__c != (Id) previousOwnerId) {
                             picked = u;
                             break;
@@ -409,11 +429,10 @@ public without sharing class LeadReassignmentHandler {
                     }
                 }
 
-                // Pass 3 — edge case: only one user exists and they are the current owner
-                if (picked == null && !users.isEmpty()) {
-                    picked = users[0];
+                // Pass 3 — edge case: only one user and they are the current owner
+                if (picked == null && !eligibleUsers.isEmpty()) {
+                    picked = eligibleUsers[0];
                 }
-                // ─────────────────────────────────────────────────────────────────
 
                 if (picked != null) {
                     nextOwnerId = picked.User__c;
@@ -423,9 +442,14 @@ public without sharing class LeadReassignmentHandler {
                             ? userCountMap.get(picked.Id) + 1
                             : 1
                     );
-                    // Rotate picked user to back so next lead picks differently
-                    users.remove(users.indexOf(picked));
-                    users.add(picked);
+                    // Rotate picked user to back within their own profile list
+                    // so the next lead in this batch picks a different user
+                    String pickedProfile = picked.Profile__c;
+                    if (profileToUsersMap.containsKey(pickedProfile)) {
+                        List<Round_Robin_User__c> profileUsers = profileToUsersMap.get(pickedProfile);
+                        profileUsers.remove(profileUsers.indexOf(picked));
+                        profileUsers.add(picked);
+                    }
                 }
             }
 
@@ -440,11 +464,9 @@ public without sharing class LeadReassignmentHandler {
             l.OwnerId                    = nextOwnerId;
             l.Lead_Agent__c              = nextOwnerId;
             l.Missed_By_Agent__c         = l.Owner.Name;
-            // ─── FIXED flags ───────────────────────────────────────────────────
-            l.Inactivity_Timer_Active__c = true;   // restart the inactivity timer
-            l.Reminder_15_Sent__c        = false;  // reset reminders for new owner
+            l.Inactivity_Timer_Active__c = true;
+            l.Reminder_15_Sent__c        = false;
             l.Warning_30_Sent__c         = false;
-            // ───────────────────────────────────────────────────────────────────
             leadsToUpdate.add(l);
         }
 
@@ -456,7 +478,7 @@ public without sharing class LeadReassignmentHandler {
             Revi_Utility.ignoreLeadTrigger = false;
         }
 
-        // Update Round Robin counts
+        // ── Update Round Robin counts ──
         List<Round_Robin_User__c> rrToUpdate = new List<Round_Robin_User__c>();
         for (String profile : profileToUsersMap.keySet()) {
             for (Round_Robin_User__c u : profileToUsersMap.get(profile)) {
@@ -468,8 +490,16 @@ public without sharing class LeadReassignmentHandler {
         }
         if (!rrToUpdate.isEmpty()) update rrToUpdate;
 
-        // Escalation email to Head of Sales
         sendEscalationEmails(overdueLeads);
+    }
+
+    // ── Comparator for sorting Round Robin users by assignment count ASC ──
+    public class RRUserComparator implements Comparator<Round_Robin_User__c> {
+        public Integer compare(Round_Robin_User__c a, Round_Robin_User__c b) {
+            Decimal countA = a.Total_Assigned_Count__c != null ? a.Total_Assigned_Count__c : 0;
+            Decimal countB = b.Total_Assigned_Count__c != null ? b.Total_Assigned_Count__c : 0;
+            return countA < countB ? -1 : (countA > countB ? 1 : 0);
+        }
     }
     // ─────────────────────────────────────────────────────────────
     // Escalation email to Head of Sales after reassignment
@@ -517,7 +547,7 @@ public without sharing class LeadReassignmentHandler {
             emails.add(mail);
         }
 
-        //if (!emails.isEmpty()) Messaging.sendEmail(emails, false);
+        if (!emails.isEmpty()) Messaging.sendEmail(emails, false);
     }
 
     private static String escNull(String val) {
@@ -562,6 +592,7 @@ public without sharing class LeadReassignmentHandler {
             mail.setToAddresses(new String[] { l.Owner.Email }); // send to agent's email
             mail.setHtmlBody(
                 '<div style="font-family:Arial;font-size:13px;">' +
+                '<p>Hi ' + escNull(l.Owner.Name) + ',</p>' +
                 '<div style="background:#1F4E79;color:#fff;padding:12px 16px;border-radius:4px 4px 0 0;">' +
                 '<strong>New Lead Assigned to You — Please action within 45 minutes</strong></div>' +
                 '<table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse;width:100%;">' +
@@ -586,6 +617,6 @@ public without sharing class LeadReassignmentHandler {
             emails.add(mail);
         }
         System.debug('Initial Alert Emails to send: ' + emails.size());
-        //if (!emails.isEmpty()) Messaging.sendEmail(emails, false);
+        if (!emails.isEmpty()) Messaging.sendEmail(emails, false);
     }
 }
