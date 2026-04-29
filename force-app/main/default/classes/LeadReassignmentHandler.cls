@@ -90,7 +90,7 @@ public without sharing class LeadReassignmentHandler {
 
         for (Lead l : leads) {
             l.Lead_Assignment_Time__c    = now;
-            l.Inactivity_Timer_Active__c = true;
+            l.Inactivity_Timer_Active__c = false;
             l.Missed_By_Agent__c         = null;
             l.Reminder_15_Sent__c        = false;
             l.Warning_30_Sent__c         = false;
@@ -305,7 +305,7 @@ public without sharing class LeadReassignmentHandler {
     // ─────────────────────────────────────────────────────────────
     private static void reassignLeads(List<Lead> overdueLeads) {
 
-        // ── Step 1: Build Record Type → List<Profile> map (supports multiple profiles per record type) ──
+        // ── Step 1: Build Record Type → List<Profile> map ──
         List<Round_Robin_Assignment_Rule__mdt> leadRules = [
             SELECT Record_Type__c, Profile__c
             FROM   Round_Robin_Assignment_Rule__mdt
@@ -361,8 +361,10 @@ public without sharing class LeadReassignmentHandler {
             leadToPreviouslyAssignedUsers.get(hist.Lead__c).add(hist.New_Owner__c);
         }
 
-        // ── Step 5: Fetch Round Robin users for ALL eligible profiles ──
+        // ── Step 5: Fetch Round Robin users + build masterUserMap ──
         Map<String, List<Round_Robin_User__c>> profileToUsersMap = new Map<String, List<Round_Robin_User__c>>();
+        Map<Id, Round_Robin_User__c>           masterUserMap     = new Map<Id, Round_Robin_User__c>();
+
         if (!profilesNeeded.isEmpty()) {
             List<Round_Robin_User__c> allUsers = [
                 SELECT Id, User__c, Total_Assigned_Count__c, Priority__c, Profile__c
@@ -377,6 +379,7 @@ public without sharing class LeadReassignmentHandler {
                     profileToUsersMap.put(u.Profile__c, new List<Round_Robin_User__c>());
                 }
                 profileToUsersMap.get(u.Profile__c).add(u);
+                masterUserMap.put(u.Id, u); // single source of truth
             }
         }
 
@@ -387,28 +390,36 @@ public without sharing class LeadReassignmentHandler {
         Map<Id, Integer>                   userCountMap  = new Map<Id, Integer>();
 
         for (Lead l : overdueLeads) {
-            String      previousOwnerId = l.OwnerId;
-            String      nextOwnerId     = defaultOwnerId;
-            List<String> profiles       = leadToProfiles.get(l.Id);
+            String       previousOwnerId = l.OwnerId;
+            String       nextOwnerId     = defaultOwnerId;
+            List<String> profiles        = leadToProfiles.get(l.Id);
 
             if (profiles != null && !profiles.isEmpty()) {
 
-                // ── Flatten all eligible users across all profiles for this lead ──
-                List<Round_Robin_User__c> eligibleUsers = new List<Round_Robin_User__c>();
+                // ── Collect eligible RR User Ids across all profiles ──
+                Set<Id> eligibleRRIds = new Set<Id>();
                 for (String profile : profiles) {
                     if (profileToUsersMap.containsKey(profile)) {
-                        eligibleUsers.addAll(profileToUsersMap.get(profile));
+                        for (Round_Robin_User__c u : profileToUsersMap.get(profile)) {
+                            eligibleRRIds.add(u.Id);
+                        }
                     }
                 }
 
-                // ── Sort merged list by Total_Assigned_Count__c ASC ──
+                // ── Build eligible list from masterUserMap (live counts) ──
+                List<Round_Robin_User__c> eligibleUsers = new List<Round_Robin_User__c>();
+                for (Id rrId : eligibleRRIds) {
+                    eligibleUsers.add(masterUserMap.get(rrId));
+                }
+
+                // ── Re-sort by live count ASC, Id as tiebreaker ──
                 eligibleUsers.sort(new RRUserComparator());
 
                 // ── Build already-assigned set for this lead ──
                 Set<Id> alreadyAssigned = leadToPreviouslyAssignedUsers.containsKey(l.Id)
                     ? leadToPreviouslyAssignedUsers.get(l.Id)
                     : new Set<Id>();
-                alreadyAssigned.add((Id) previousOwnerId); // always exclude current owner
+                alreadyAssigned.add((Id) previousOwnerId);
 
                 // Pass 1 — pick first user NOT previously assigned to this lead
                 Round_Robin_User__c picked = null;
@@ -419,7 +430,7 @@ public without sharing class LeadReassignmentHandler {
                     }
                 }
 
-                // Pass 2 — all users assigned before; pick lowest count, skip current owner only
+                // Pass 2 — all previously assigned; pick lowest count, skip current owner only
                 if (picked == null) {
                     for (Round_Robin_User__c u : eligibleUsers) {
                         if (u.User__c != (Id) previousOwnerId) {
@@ -436,20 +447,19 @@ public without sharing class LeadReassignmentHandler {
 
                 if (picked != null) {
                     nextOwnerId = picked.User__c;
+
+                    // ── Increment in-memory count immediately so next lead sorts correctly ──
+                    picked.Total_Assigned_Count__c =
+                        (picked.Total_Assigned_Count__c != null
+                            ? picked.Total_Assigned_Count__c
+                            : 0) + 1;
+
                     userCountMap.put(
                         picked.Id,
                         userCountMap.containsKey(picked.Id)
                             ? userCountMap.get(picked.Id) + 1
                             : 1
                     );
-                    // Rotate picked user to back within their own profile list
-                    // so the next lead in this batch picks a different user
-                    String pickedProfile = picked.Profile__c;
-                    if (profileToUsersMap.containsKey(pickedProfile)) {
-                        List<Round_Robin_User__c> profileUsers = profileToUsersMap.get(pickedProfile);
-                        profileUsers.remove(profileUsers.indexOf(picked));
-                        profileUsers.add(picked);
-                    }
                 }
             }
 
@@ -478,27 +488,28 @@ public without sharing class LeadReassignmentHandler {
             Revi_Utility.ignoreLeadTrigger = false;
         }
 
-        // ── Update Round Robin counts ──
+        // ── Update Round Robin counts in DB via masterUserMap (already incremented) ──
         List<Round_Robin_User__c> rrToUpdate = new List<Round_Robin_User__c>();
-        for (String profile : profileToUsersMap.keySet()) {
-            for (Round_Robin_User__c u : profileToUsersMap.get(profile)) {
-                if (userCountMap.containsKey(u.Id)) {
-                    u.Total_Assigned_Count__c += userCountMap.get(u.Id);
-                    rrToUpdate.add(u);
-                }
-            }
+        for (Id rrId : userCountMap.keySet()) {
+            Round_Robin_User__c u = masterUserMap.get(rrId);
+            if (u != null) rrToUpdate.add(u);
         }
         if (!rrToUpdate.isEmpty()) update rrToUpdate;
 
         sendEscalationEmails(overdueLeads);
     }
 
-    // ── Comparator for sorting Round Robin users by assignment count ASC ──
+    // ── Comparator: sort by count ASC, Id as tiebreaker for even distribution ──
     public class RRUserComparator implements Comparator<Round_Robin_User__c> {
         public Integer compare(Round_Robin_User__c a, Round_Robin_User__c b) {
             Decimal countA = a.Total_Assigned_Count__c != null ? a.Total_Assigned_Count__c : 0;
             Decimal countB = b.Total_Assigned_Count__c != null ? b.Total_Assigned_Count__c : 0;
-            return countA < countB ? -1 : (countA > countB ? 1 : 0);
+
+            if (countA < countB) return -1;
+            if (countA > countB) return  1;
+
+            // Tiebreaker — stable, always unique
+            return a.Id < b.Id ? -1 : (a.Id > b.Id ? 1 : 0);
         }
     }
     // ─────────────────────────────────────────────────────────────
