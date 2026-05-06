@@ -1,7 +1,16 @@
 public class RoundRobinAssignmentHelper {
-    public static void assignToAgent(String objectName, List<SObject> records) {
-        if (records.isEmpty()) return;
+    private static final String ALIYA_USER_NAME = 'Aliya Bethurkar';
+    private static final Set<String> ALIYA_ONLY_LEAD_SOURCES = new Set<String>{
+        'Alcaz Media (Google Ads)',
+        'Property Finder - Listings',
+        'Bayut - Listings',
+        'Other Sources',
+        'Others'
+    };
 
+    public static void assignToAgent(String objectName, List<SObject> records) {
+        if (records == null || records.isEmpty()) return;
+        System.debug('RoundRobinAssignmentHelper.assignToAgent called for object: ' + objectName + ' with records: ' + records);
         List<Round_Robin_Config__mdt> configs = [
             SELECT Object_Name__c, Is_Enabled__c 
             FROM Round_Robin_Config__mdt 
@@ -19,13 +28,27 @@ public class RoundRobinAssignmentHelper {
         try {
             // ── Re-query to get RecordTypeId safely ──
             Set<Id> leadIds = new Map<Id, Lead>(newLeads).keySet();
+            if (leadIds.isEmpty()) return;
+
             Map<Id, Id> leadToRecordTypeId = new Map<Id, Id>();
+            Map<Id, String> leadToLeadSource = new Map<Id, String>();
             for (Lead l : [
-                SELECT Id, RecordTypeId
+                SELECT Id, RecordTypeId, LeadSource
                 FROM   Lead
                 WHERE  Id IN :leadIds
             ]) {
                 leadToRecordTypeId.put(l.Id, l.RecordTypeId);
+                leadToLeadSource.put(l.Id, l.LeadSource);
+            }
+
+            List<Lead> aliyaOnlyLeads = new List<Lead>();
+            List<Lead> roundRobinLeads = new List<Lead>();
+            for (Lead lead : newLeads) {
+                if (ALIYA_ONLY_LEAD_SOURCES.contains(leadToLeadSource.get(lead.Id))) {
+                    aliyaOnlyLeads.add(lead);
+                } else {
+                    roundRobinLeads.add(lead);
+                }
             }
 
             // Step 1: Build Record Type → List<Profile> (fixes overwrite bug)
@@ -50,7 +73,7 @@ public class RoundRobinAssignmentHelper {
             Set<String> profilesNeeded = new Set<String>();
             Map<Id, List<String>> leadToProfiles = new Map<Id, List<String>>();
 
-            for (Lead l : newLeads) {
+            for (Lead l : roundRobinLeads) {
                 Id rtId = leadToRecordTypeId.get(l.Id);
                 Schema.RecordTypeInfo rtInfo = rtId != null ? recordTypeInfoMap.get(rtId) : null;
                 String leadType = rtInfo != null ? rtInfo.getName() : '';
@@ -96,7 +119,30 @@ public class RoundRobinAssignmentHelper {
             Map<Id, Integer> userAssignmentMap = new Map<Id, Integer>();
             Set<Id>          assignedLeadIds   = new Set<Id>();
 
-            for (Lead lead : newLeads) {
+            if (!aliyaOnlyLeads.isEmpty()) {
+                List<User> aliyaUsers = [
+                    SELECT Id
+                    FROM User
+                    WHERE Name = :ALIYA_USER_NAME
+                    AND IsActive = true
+                    LIMIT 1
+                ];
+
+                if (!aliyaUsers.isEmpty()) {
+                    Id aliyaUserId = aliyaUsers[0].Id;
+                    for (Lead lead : aliyaOnlyLeads) {
+                        leadToUpdate.add(new Lead(
+                            Id = lead.Id,
+                            OwnerId = aliyaUserId,
+                            Lead_Agent__c = aliyaUserId,
+                            Inactivity_Timer_Active__c = false
+                        ));
+                        assignedLeadIds.add(lead.Id);
+                    }
+                }
+            }
+
+            for (Lead lead : roundRobinLeads) {
                 if (assignedLeadIds.contains(lead.Id)) continue;
 
                 List<String> profiles = leadToProfiles.get(lead.Id);
@@ -156,8 +202,10 @@ public class RoundRobinAssignmentHelper {
                 Revi_Utility.ignoreLeadTrigger = true;
                 update leadToUpdate;
                 Set<Id> updatedLeadIds = new Set<Id>();
-                for (Lead l : leadToUpdate) {
-                    updatedLeadIds.add(l.Id);
+                for (Lead l : leadToUpdate) {                    
+                    if (!ALIYA_ONLY_LEAD_SOURCES.contains(leadToLeadSource.get(l.Id))) {
+                        updatedLeadIds.add(l.Id);
+                    }
                 }
                 LeadReassignmentHandler.resetTimerFuture(updatedLeadIds);
                 Revi_Utility.ignoreLeadTrigger = false;

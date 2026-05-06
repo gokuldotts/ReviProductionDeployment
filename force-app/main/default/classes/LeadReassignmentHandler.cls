@@ -1,3 +1,7 @@
+/* 
+    Description: Helper class to assign records to agents in a round-robin manner based on custom metadata configurations via scheduled batch
+*/
+
 public without sharing class LeadReassignmentHandler {
 
     // ─────────────────────────────────────────────────────────────
@@ -52,7 +56,7 @@ public without sharing class LeadReassignmentHandler {
             Boolean ownerChanged = l.OwnerId != old.OwnerId;
             Boolean statusReset  = l.Status == 'New'
                                    && old.Status != 'New'
-                                   && l.Follow_up_Status__c != 'Not contacted to the customer';
+                                   && l.Follow_up_Status__c == 'Not contacted to the customer';
             if ((ownerChanged || statusReset) && !l.IsConverted) {
                 leadIds.add(l.Id);
             }
@@ -90,7 +94,7 @@ public without sharing class LeadReassignmentHandler {
 
         for (Lead l : leads) {
             l.Lead_Assignment_Time__c    = now;
-            l.Inactivity_Timer_Active__c = false;
+            l.Inactivity_Timer_Active__c = true;
             l.Missed_By_Agent__c         = null;
             l.Reminder_15_Sent__c        = false;
             l.Warning_30_Sent__c         = false;
@@ -367,11 +371,12 @@ public without sharing class LeadReassignmentHandler {
 
         if (!profilesNeeded.isEmpty()) {
             List<Round_Robin_User__c> allUsers = [
-                SELECT Id, User__c, Total_Assigned_Count__c, Priority__c, Profile__c
+                SELECT Id, User__c, Total_Assigned_Count__c, Priority__c, Profile__c,Is_Allowed_Facebook_Leads__c,IsActive__c
                 FROM   Round_Robin_User__c
                 WHERE  IsActive__c    = true
                 AND    Object_Name__c = 'Lead'
                 AND    Profile__c    IN :profilesNeeded
+                AND    Is_Allowed_Facebook_Leads__c = true
                 ORDER BY Total_Assigned_Count__c ASC, CreatedDate ASC
             ];
             for (Round_Robin_User__c u : allUsers) {
@@ -473,11 +478,12 @@ public without sharing class LeadReassignmentHandler {
 
             l.OwnerId                    = nextOwnerId;
             l.Lead_Agent__c              = nextOwnerId;
+            l.Lead_Assignment_Time__c    = DateTime.now(); // ← THIS IS THE CRITICAL FIX
             l.Missed_By_Agent__c         = l.Owner.Name;
             l.Inactivity_Timer_Active__c = true;
             l.Reminder_15_Sent__c        = false;
             l.Warning_30_Sent__c         = false;
-            l.Lead_Assignment_Time__c    = DateTime.now(); // ← THIS IS THE CRITICAL FIX
+            
             leadsToUpdate.add(l);
         }
 

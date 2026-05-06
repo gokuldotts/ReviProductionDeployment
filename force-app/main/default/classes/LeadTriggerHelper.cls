@@ -4,7 +4,7 @@
 @LastModifiedDate: 17/07/2025
 @Description : Helper class to Assign leads to the marketing users.
 */
-public with sharing class LeadTriggerHelper {
+public without sharing class LeadTriggerHelper {
     
     public static void leadAssigments(List<Lead> newList){
         Set<Id> leadIds = new Set<Id>();
@@ -30,7 +30,8 @@ public with sharing class LeadTriggerHelper {
             FROM Lead
             WHERE Id IN :leadIds
         ];
-        
+        System.debug('leadIds-->' + leadIds);
+        System.debug('leadList-->' + leadList);
         if(leadList.isEmpty()) return;
         
         Set<Id> userIds = new Set<Id>();
