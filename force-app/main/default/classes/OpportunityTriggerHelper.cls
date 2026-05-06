@@ -319,8 +319,10 @@ public class OpportunityTriggerHelper {
 
                 wonOppIds.add(newOpp.Id);
             }
-            if (oldOpp.StageName != 'Closed Lost'
-            && newOpp.StageName == 'Closed Lost') {
+            if ((oldOpp.StageName != 'Closed Lost'
+            && newOpp.StageName == 'Closed Lost') || (oldOpp.StageName != 'Lost'
+            && newOpp.StageName == 'Lost') ||  (oldOpp.Opportunity_Stage__c != 'Trash'
+            && newOpp.Opportunity_Stage__c == 'Trash')) {
 
             lostOppIds.add(newOpp.Id);
         }
