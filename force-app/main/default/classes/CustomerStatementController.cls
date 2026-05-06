@@ -17,6 +17,7 @@ public class CustomerStatementController {
             Account.Name,
             Unit__r.Name,
             Unit__r.Building__r.Name,
+            Unit__r.Project__r.Name,
             Booking_Amount__c,
             Reservation_Date__c,
             Reservation_Amount__c,
@@ -205,11 +206,19 @@ public class CustomerStatementController {
             // ==========================================
             // INSTALLMENTS
             // ==========================================
+            Boolean isFirst = true;
+            
             for (Installment__c inst : installments) {
+                
+                Decimal amount = inst.Grand_Total__c;
+                
+                if (isFirst && opp.Reservation_Amount__c == null && opp.Booking_Amount__c != null) {
+                    amount = amount - opp.Booking_Amount__c;
+                    isFirst = false;
+                }
                 
                 Integer pr = 7;
                 
-                // Ensure Upon Handover appears last
                 if (inst.Name != null && inst.Name.toLowerCase().contains('handover')) {
                     pr = 8;
                 }
@@ -217,7 +226,7 @@ public class CustomerStatementController {
                 statementList.add(new StatementWrapper(
                     inst.Due_Date__c,
                     inst.Name,
-                    inst.Grand_Total__c,
+                    amount,
                     0.0,
                     pr
                 ));

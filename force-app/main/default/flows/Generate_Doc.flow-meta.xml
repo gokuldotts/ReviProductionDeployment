@@ -202,7 +202,7 @@
         <actionName>doco__ProcessBuilder_Extension_Doc</actionName>
         <actionType>apex</actionType>
         <connector>
-            <targetReference>Update_Reservation_Date</targetReference>
+            <targetReference>Copy_1_of_Document_Preview</targetReference>
         </connector>
         <flowTransactionModel>Automatic</flowTransactionModel>
         <inputParameters>
@@ -302,7 +302,7 @@
         <actionName>doco__ProcessBuilder_Extension_Doc</actionName>
         <actionType>apex</actionType>
         <connector>
-            <targetReference>Copy_2_of_Update_Reservation_Date</targetReference>
+            <targetReference>Copy_1_of_Copy_1_of_Document_Preview</targetReference>
         </connector>
         <flowTransactionModel>Automatic</flowTransactionModel>
         <inputParameters>
@@ -907,37 +907,6 @@
         <object>Installment__c</object>
     </recordUpdates>
     <recordUpdates>
-        <name>Copy_2_of_Update_Reservation_Date</name>
-        <label>Copy 2 of Update Reservation Date</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <connector>
-            <targetReference>Copy_1_of_Copy_1_of_Document_Preview</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Opportunity__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>recordId</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>Sequence_Number__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <numberValue>1.0</numberValue>
-            </value>
-        </filters>
-        <inputAssignments>
-            <field>Due_Date__c</field>
-            <value>
-                <elementReference>$Flow.CurrentDate</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Installment__c</object>
-    </recordUpdates>
-    <recordUpdates>
         <name>Update_Booking_Due_Date</name>
         <label>Update Booking Due Date</label>
         <locationX>0</locationX>
@@ -967,37 +936,6 @@
             </value>
         </inputAssignments>
         <object>Opportunity</object>
-    </recordUpdates>
-    <recordUpdates>
-        <name>Update_Reservation_Date</name>
-        <label>Update Reservation Date</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <connector>
-            <targetReference>Copy_1_of_Document_Preview</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Opportunity__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>recordId</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>Sequence_Number__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <numberValue>0.0</numberValue>
-            </value>
-        </filters>
-        <inputAssignments>
-            <field>Due_Date__c</field>
-            <value>
-                <elementReference>$Flow.CurrentDate</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Installment__c</object>
     </recordUpdates>
     <runInMode>SystemModeWithoutSharing</runInMode>
     <screens>

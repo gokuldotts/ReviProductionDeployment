@@ -65,17 +65,19 @@
                 <!-- Date -->
                 <tr>
                     <td style="padding:6px;width:120px;">
-                        Date
+                        Date:
                     </td>
                     <td style="padding:6px;">
-                        28/01/26
+                        <apex:outputText value="{0,date,dd MMM yyyy}">
+                            <apex:param value="{!TODAY()}" />
+                        </apex:outputText>
                     </td>
                 </tr>
                 
                 <!-- Unit -->
                 <tr>
                     <td style="padding:6px;">
-                        Unit
+                        Unit:
                     </td>
                     <td style="padding:6px;">
                         {!Opp.Unit__r.Name}
@@ -83,10 +85,10 @@
                 </tr>
                 <tr>
                     <td style="padding:6px;">
-                        BLDG
+                        Project Name:
                     </td>
                     <td style="padding:6px;">
-                        {!Opp.Unit__r.Building__r.Name}
+                        {!Opp.Unit__r.Project__r.Name}
                     </td>
                 </tr>
                 
@@ -132,7 +134,7 @@
                         </td>                    </tr>
                 </apex:repeat>
                 <tr style="font-weight:bold;">
-                    <td colspan="2" style="text-align:right;">TOTAL</td>
+                    <td colspan="2" style="text-align:Center;">TOTAL</td>
                     <td>
                         <apex:outputText value="{0, number, ###,###,###,##0.00}">
                             <apex:param value="{!totalReceivable}" />

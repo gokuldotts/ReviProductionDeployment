@@ -192,6 +192,7 @@ public class OpportunityTriggerHelper {
                 
                 Id assignTo = admins[nextIndex];
                 o.OwnerId = assignTo;
+                o.CRM_Admin__c = assignTo;
                 lastAssigned = assignTo;
             }
         }
