@@ -85,7 +85,7 @@ public class CustomerStatementController {
         // ==========================================
         // IF ONLY 1 INSTALLMENT
         // ==========================================
-        else if (installmentCount == 1) {
+       /* else if (installmentCount == 1) {
             
             statementList.add(new StatementWrapper(
                 null,
@@ -109,14 +109,14 @@ public class CustomerStatementController {
                     1
                 ));
             }
-        }
+        }*/
         
         // ==========================================
         // MORE THAN 1 INSTALLMENT
         // ==========================================
         else {
             
-            if (opp.Booking_Due_Date__c != null) {
+            if (opp.Booking_Amount__c != null) {
                 statementList.add(new StatementWrapper(
                     opp.Booking_Due_Date__c,
                     'Booking',
@@ -142,7 +142,7 @@ public class CustomerStatementController {
                 ));
             }
             
-            if (opp.Reservation_Date__c != null) {
+            if (opp.Reservation_Amount__c != null) {
                 statementList.add(new StatementWrapper(
                     opp.Reservation_Date__c,
                     'Reservation',
