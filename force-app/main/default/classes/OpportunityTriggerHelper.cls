@@ -314,8 +314,8 @@ public class OpportunityTriggerHelper {
 
             Opportunity oldOpp = oldMap.get(newOpp.Id);
 
-            if (oldOpp.StageName != 'Closed Won'
-                && newOpp.StageName == 'Closed Won') {
+            if ((oldOpp.StageName != 'Closed Won'
+                && newOpp.StageName == 'Closed Won') || (oldOpp.StageName != 'Booking' && newOpp.StageName == 'Booking') || (oldOpp.Opportunity_Stage__c != 'Reserved' && newOpp.Opportunity_Stage__c == 'Reserved') || (oldOpp.StageName != 'Sold' && newOpp.StageName == 'Sold')) {
 
                 wonOppIds.add(newOpp.Id);
             }

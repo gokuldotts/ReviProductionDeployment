@@ -5,6 +5,10 @@
 @Description : Helper class to Assign leads to the marketing users.
 */
 public without sharing class LeadTriggerHelper {
+    private static final String META_LEAD_SOURCE = 'Scalehub (Meta ads)';
+    private static final String TRASH_STATUS = 'Trash';
+    private static final String TRASH_EVENT_NAME = 'LeadMarkedTrash';
+    private static final String TRASH_EVENT_DESCRIPTION = 'Lead - Marked as Trash';
     
     public static void leadAssigments(List<Lead> newList){
         Set<Id> leadIds = new Set<Id>();
@@ -221,7 +225,7 @@ if(l.Status == 'Qualified' && l.Status != oldLead.Status){
             // Example condition:
             // Status changed to 'Qualified'
             if (oldLead.Status != 'Converted'
-                && newLead.Status == 'Converted' && newLead.LeadSource == 'Scalehub (Meta ads)') {
+                && newLead.Status == 'Converted' && newLead.LeadSource == META_LEAD_SOURCE) {
 
                 qualifiedLeadIds.add(newLead.Id);
             }
@@ -229,6 +233,43 @@ if(l.Status == 'Qualified' && l.Status != oldLead.Status){
 
         if (!qualifiedLeadIds.isEmpty()) {
             FacebookConversionTracker.sendQualifiedEvent(qualifiedLeadIds);
+        }
+    }
+
+    /**
+     * Sends a Meta custom event when a Scalehub lead is moved to Trash.
+     *
+     * @param newList Updated Lead records from the trigger context.
+     * @param oldMap Previous Lead values keyed by Id.
+     */
+    public static void trackMetaLeadsMarkedTrash(
+        List<Lead> newList,
+        Map<Id, Lead> oldMap
+    ) {
+        Set<Id> trashLeadIds = new Set<Id>();
+
+        for (Lead newLead : newList) {
+            Lead oldLead = oldMap.get(newLead.Id);
+
+            if (oldLead == null) {
+                continue;
+            }
+
+            if (newLead.LeadSource == META_LEAD_SOURCE
+                && oldLead.Status != TRASH_STATUS
+                && newLead.Status == TRASH_STATUS) {
+
+                trashLeadIds.add(newLead.Id);
+            }
+        }
+
+        for (Id leadId : trashLeadIds) {
+            FacebookConversionTracker.sendCustomEvent(
+                leadId,
+                TRASH_EVENT_NAME,
+                TRASH_EVENT_DESCRIPTION,
+                null
+            );
         }
     }
 }

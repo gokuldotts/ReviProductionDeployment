@@ -99,7 +99,7 @@ public with sharing class FacebookConversionTracker {
 					lead.Facebook_Leadgen_ID__c,
 					'Purchase',
 					'Opportunity Won',
-					opp.Total_Unit_Price__c
+					opp?.Total_Unit_Price__c
 				);
 			}
 		} catch (Exception e) {

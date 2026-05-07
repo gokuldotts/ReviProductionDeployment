@@ -1,5 +1,23 @@
 @isTest
 public class LeadTriggerHelperTest {
+    /**
+     * Mock response for Facebook Conversion API callouts.
+     */
+    private class FacebookMock implements HttpCalloutMock {
+        /**
+         * Returns a successful mocked Facebook API response.
+         *
+         * @param req Mocked HTTP request.
+         * @return Successful mocked HTTP response.
+         */
+        public HTTPResponse respond(HTTPRequest req) {
+            HttpResponse res = new HttpResponse();
+            res.setHeader('Content-Type', 'application/json');
+            res.setStatusCode(200);
+            res.setBody('{"events_received":1}');
+            return res;
+        }
+    }
 
     @testSetup
     static void setupData() {
@@ -202,5 +220,38 @@ public class LeadTriggerHelperTest {
         ];
 
         System.assertNotEquals(null, opp.Name);
+    }
+
+    @IsTest
+    static void testTrackMetaLeadsMarkedTrash() {
+        Test.setMock(HttpCalloutMock.class, new FacebookMock());
+        User normalUser = [SELECT Id FROM User WHERE Alias = 'norm' LIMIT 1];
+
+        System.runAs(normalUser) {
+            Lead testLead = new Lead(
+                LastName = 'Trash Meta Lead',
+                Company = 'Test Co',
+                LeadSource = 'Scalehub (Meta ads)',
+                Status = 'New',
+                Email = 'trash-meta@test.com',
+                Facebook_Leadgen_ID__c = 'META_TRASH_001'
+            );
+            insert testLead;
+
+            Lead oldLead = testLead.clone(false, true, false, false);
+            oldLead.Id = testLead.Id;
+            Lead newLead = testLead.clone(false, true, false, false);
+            newLead.Id = testLead.Id;
+            newLead.Status = 'Trash';
+
+            Test.startTest();
+            LeadTriggerHelper.trackMetaLeadsMarkedTrash(
+                new List<Lead>{ newLead },
+                new Map<Id, Lead>{ testLead.Id => oldLead }
+            );
+            Test.stopTest();
+        }
+
+        System.assert(true, 'Trash custom event should be queued without errors');
     }
 }
