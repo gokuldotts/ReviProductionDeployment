@@ -252,6 +252,10 @@ public with sharing class FacebookConversionTracker {
 				customData.put('currency', 'AED');
 				customData.put('value', value);
 			}
+			if (value == null || value <= 0) {
+				customData.put('currency', 'AED');
+				customData.put('value', 100);
+			}
 
 			Map<String, Object> eventData = new Map<String, Object>{
 				'event_name' => eventName,
