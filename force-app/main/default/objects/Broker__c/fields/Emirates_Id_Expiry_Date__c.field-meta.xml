@@ -3,7 +3,7 @@
     <fullName>Emirates_Id_Expiry_Date__c</fullName>
     <label>Emirates Id Expiry Date</label>
     <required>false</required>
-    <trackHistory>true</trackHistory>
+    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Date</type>
 </CustomField>

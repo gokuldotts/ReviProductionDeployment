@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Reason_for_Rejection_Hold</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    OR(
+       
+        ISPICKVAL(Status__c, &quot;Hold&quot;)
+    ),
+    ISBLANK(Reason_For_Hold_Rejection__c)
+)</errorConditionFormula>
+    <errorDisplayField>Reason_For_Hold_Rejection__c</errorDisplayField>
+    <errorMessage>Please Fill the Reason for Hold/Rejection</errorMessage>
+</ValidationRule>

@@ -3,7 +3,7 @@
     <fullName>Primary_Mobile_Number__c</fullName>
     <label>Primary Mobile Number</label>
     <required>false</required>
-    <trackHistory>true</trackHistory>
+    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Phone</type>
 </CustomField>

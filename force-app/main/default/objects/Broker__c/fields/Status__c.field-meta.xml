@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Status__c</fullName>
+    <label>Status</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Pending for Approval</fullName>
+                <default>true</default>
+                <label>Pending for Approval</label>
+            </value>
+            <value>
+                <fullName>Approved</fullName>
+                <default>false</default>
+                <label>Approved</label>
+            </value>
+            <value>
+                <fullName>Rejected</fullName>
+                <default>false</default>
+                <label>Rejected</label>
+            </value>
+            <value>
+                <fullName>Hold</fullName>
+                <default>false</default>
+                <label>Hold</label>
+            </value>
+            <value>
+                <fullName>Agreement Generated</fullName>
+                <default>false</default>
+                <label>Agreement Generated</label>
+            </value>
+            <value>
+                <fullName>Agreement Sent for Signing</fullName>
+                <default>false</default>
+                <label>Agreement Sent for Signing</label>
+            </value>
+            <value>
+                <fullName>Agreement Signed</fullName>
+                <default>false</default>
+                <label>Agreement Signed</label>
+            </value>
+            <value>
+                <fullName>Agreement Approved</fullName>
+                <default>false</default>
+                <label>Agreement Approved</label>
+            </value>
+            <value>
+                <fullName>Agreement Rejected</fullName>
+                <default>false</default>
+                <label>Agreement Rejected</label>
+            </value>
+            <value>
+                <fullName>NOC Generated</fullName>
+                <default>false</default>
+                <label>NOC Generated</label>
+            </value>
+            <value>
+                <fullName>NOC Sent</fullName>
+                <default>false</default>
+                <label>NOC Sent</label>
+            </value>
+            <value>
+                <fullName>NOC Issued</fullName>
+                <default>false</default>
+                <label>NOC Issued</label>
+            </value>
+            <value>
+                <fullName>Registration completed</fullName>
+                <default>false</default>
+                <label>Registration completed</label>
+            </value>
+            <value>
+                <fullName>New</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>New</label>
+            </value>
+            <value>
+                <fullName>Registered</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Registered</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

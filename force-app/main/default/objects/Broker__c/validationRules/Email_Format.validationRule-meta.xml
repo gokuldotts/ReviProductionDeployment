@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Email_Format</fullName>
+    <active>false</active>
+    <errorConditionFormula>NOT(REGEX(Email_Id__c , &quot;^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$&quot;))</errorConditionFormula>
+    <errorMessage>Please enter a valid email address.</errorMessage>
+</ValidationRule>

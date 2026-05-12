@@ -1,0 +1,185 @@
+/* =========================
+   ADD OWNER BUTTON
+========================= */
+.buttonSec {
+    text-align: right;
+    padding: 0 16px 16px 0;
+}
+
+.buttonSec button {
+    background-color: #e2dfda;
+    color: #ffffff;
+    border: 1px solid #d0ccc7;
+    font-weight: 500;
+}
+
+.buttonSec button:hover {
+    background-color: #d0ccc7;
+}
+
+/* =========================
+   TABLE CONTAINER
+========================= */
+.container-fluid {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 6px;
+}
+
+/* =========================
+   TABLE STYLING
+========================= */
+.slds-table {
+    border-color: #e2dfda;
+}
+
+.slds-table thead th {
+    background: #f4f2ef;
+    color: #000;
+    font-weight: 500;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.slds-table tbody tr:hover {
+    background-color: #faf9f7;
+}
+
+.slds-table td {
+    color: #000;
+    font-size: 14px;
+}
+
+/* =========================
+   ICON BUTTONS
+========================= */
+.iconPadding {
+    margin-right: 6px;
+}
+
+lightning-button-icon button {
+    border: 1px solid #d0ccc7;
+    background: transparent;
+}
+
+lightning-button-icon button:hover {
+    background: #e2dfda;
+}
+
+/* =========================
+   MODAL HEADER
+========================= */
+.slds-modal__header {
+    color: #ffffff;
+    border-bottom: none;
+    background: linear-gradient(135deg, #1f355f, #24416b);
+    color: #ffffff important;
+    box-shadow: 0 4px 14px rgba(31, 53, 95, 0.25);
+}
+
+.slds-modal__header h2 {
+    color: #ffffff;
+    font-weight: 500;
+}
+
+/* Close icon background fix */
+.slds-modal__close {
+    background: transparent !important;
+}
+
+/* =========================
+   MODAL BODY
+========================= */
+.slds-modal__content {
+    background: #ffffff;
+}
+
+.ownerInput {
+    padding-top: 0;
+}
+
+/* =========================
+   INPUT FIELDS
+========================= */
+.custom-box lightning-input,
+.custom-box lightning-combobox {
+    --slds-c-input-radius-border: 4px;
+}
+
+.custom-box label,
+.slds-form-element__label {
+    color: #000;
+    font-weight: 500;
+}
+
+/* Checkbox alignment */
+.custom-box lightning-input[type="checkbox"] {
+    margin-top: 6px;
+}
+
+/* =========================
+   MODAL FOOTER
+========================= */
+.slds-modal__footer {
+    background: #f4f2ef;
+    border-top: 1px solid #e2dfda;
+}
+
+.slds-modal__footer .slds-button_neutral {
+    font-weight: 500;
+    background-color: #e2dfda;
+    color: #ffffff;
+    border: 1px solid #d0ccc7;
+    font-weight: 500;
+    background: linear-gradient(135deg, #1f355f, #24416b);
+    color: #ffffff important;
+    box-shadow: 0 4px 14px rgba(31, 53, 95, 0.25);
+}
+
+/* .slds-modal__footer .slds-button_neutral:hover {
+    background: #d0ccc7;
+} */
+
+/* =========================
+   BACKDROP
+========================= */
+.slds-backdrop_open {
+    background: rgba(0, 0, 0, 0.45);
+}
+.buttonSec {
+    text-align: right;
+    padding: 0 16px 16px 0;
+}
+
+/* Normal themed button */
+.add-owner-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid #d0ccc7;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    background-color: #e2dfda;
+    color: #ffffff;
+    border: 1px solid #d0ccc7;
+    font-weight: 500;
+    background: linear-gradient(135deg, #1f355f, #24416b);
+    color: #ffffff important;
+    box-shadow: 0 4px 14px rgba(31, 53, 95, 0.25);
+}
+
+.add-owner-btn:hover {
+    background-color: #d0ccc7;
+}
+
+.add-owner-btn:active {
+    transform: scale(0.98);
+}
+
+/* Icon color fix */
+.add-icon {
+    --slds-c-icon-color-foreground-default: #000;
+}

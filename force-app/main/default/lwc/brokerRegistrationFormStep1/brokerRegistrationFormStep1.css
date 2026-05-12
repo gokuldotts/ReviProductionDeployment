@@ -1,0 +1,104 @@
+/* Overall form background */
+:host {
+    display: block;
+    padding-bottom: 120px; /* space for footer */
+}
+
+/* Card styling */
+.slds-card {
+    /* border-radius: 12px; */
+    border: none;
+    /* background: #ffffff; */
+    /* box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06); */
+}
+
+/* Card header */
+.slds-card__header {
+    /* background: rgba(149, 141, 126, 0.12);  */
+    padding: 1rem 1rem;
+    /* border-radius: 12px 12px 0 0; */
+}
+
+/* Header title */
+.slds-card__header-title {
+    color: #000;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+}
+
+/* Icons in header */
+.slds-card__header lightning-icon {
+    --sds-c-icon-color-foreground-default: #958d7e;
+}
+
+/* Card body spacing */
+.slds-card__body_inner {
+    /* padding: 1.25rem 1.5rem; */
+}
+
+/* Input container */
+.custom-box {
+    padding: 12px;
+    border-radius: 0px;
+    color:#000;
+}
+
+/* Input fields */
+lightning-input,
+lightning-combobox {
+    --sds-c-input-radius-border: 8px;
+    --sds-c-input-color-border: #d6d1c8;
+    --sds-c-input-color-background: #ffffff;
+    --sds-c-input-color-text: #000;
+     --sds-c-input-text-color: #000;              /* label text color token */
+    --sds-c-input-color-text: #000;              /* input value color (already set above) */
+    --sds-c-input-label-color: #000;  
+    label {
+        color: #000;
+        font-weight: 500;
+    }
+
+}
+
+/* Labels */
+.slds-form-element__label {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+/* Ensure Lightning base component labels render black as well */
+lightning-input,
+lightning-combobox {
+    --sds-c-input-text-color: #000;              /* label text color token */
+    --sds-c-input-color-text: #000;              /* input value color (already set above) */
+    --sds-c-input-label-color: #000;             /* explicit label color token */
+}
+
+/* Focus state */
+/* lightning-input:focus-within,
+lightning-combobox:focus-within {
+    box-shadow: 0 0 0 2px rgba(149, 141, 126, 0.25);
+    border-radius: 8px;
+} */
+
+/* Section spacing */
+section.slds-card {
+    margin-bottom: 1.5rem;
+}
+
+/* Small screens */
+@media (max-width: 768px) {
+    .slds-card__body_inner {
+        padding: 1rem;
+    }
+}
+
+/* Custom overrides you already had */
+.dummy {
+    color: black;
+}
+
+span.company-trade {
+    color: #958d7e; /* softer than red, more premium */
+    font-weight: 500;
+}

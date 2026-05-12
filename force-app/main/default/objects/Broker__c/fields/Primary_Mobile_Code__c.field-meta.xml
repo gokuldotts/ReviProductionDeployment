@@ -3,7 +3,7 @@
     <fullName>Primary_Mobile_Code__c</fullName>
     <label>Primary Mobile Code</label>
     <required>false</required>
-    <trackHistory>true</trackHistory>
+    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>

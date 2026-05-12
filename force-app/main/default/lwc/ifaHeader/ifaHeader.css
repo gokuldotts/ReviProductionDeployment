@@ -1,0 +1,440 @@
+/* ===== HEADER CONTAINER ===== */
+.revi-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    color: #fff;
+    /* background: rgba(149,141,126,.85); */
+    z-index: 1000;
+    /* transition: all 0.4s ease-in-out;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15); */
+    transition: .4s all ease-in-out;
+    background-color: rgba(149, 141, 126, .85);
+
+}
+
+.header-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 200px 1fr 200px;
+    align-items: center;
+    gap: 20px;
+    transition: all 0.4s ease-in-out;
+    padding: 15px 50px;
+    background-color: rgba(0, 0, 0, 0.9);
+
+}
+
+/* ===== SCROLLED STATE - SHRINKS HEADER ===== */
+.revi-header.scrolled {
+    
+    transition: .4s all ease-in-out;
+    background-color: rgba(149, 141, 126, .85);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.revi-header.scrolled .header-container {
+    padding: 10px 50px;
+}
+
+.revi-header.scrolled .logo-image {
+    width: 40px;
+}
+
+.revi-header.scrolled .nav-link {
+    font-size: 14px;
+}
+
+.revi-header.scrolled .contact-btn {
+    padding: 10px 24px;
+    font-size: 14px;
+}
+
+/* ===== LOGO SECTION (LEFT) ===== */
+.logo-section {
+    flex-shrink: 0;
+    justify-self: start;
+}
+
+.logo-link {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.logo-image {
+    height: auto;
+    width: 50px;
+    object-fit: contain;
+    display: block;
+    transition: all 0.4s ease-in-out;
+}
+
+/* ===== DESKTOP NAVIGATION (CENTER) ===== */
+.desktop-nav {
+    align-items: center;
+}
+
+.nav-list {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 14%;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-list li {
+    position: relative;
+}
+
+.nav-link {
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    position: relative;
+    font-family: 'Salesforce Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    text-transform: capitalize;
+}
+
+.nav-link:hover {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Dropdown for Projects */
+.has-dropdown {
+    position: relative;
+}
+
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    border: none;
+    border-radius: 0;
+    padding: 15px 0;
+    min-width: 260px;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    list-style: none;
+    margin: 20px 0 0 0;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    background-color: rgba(0, 0, 0, 0.6); /* 0.6 = 60% opacity */
+
+}
+
+.has-dropdown:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+.dropdown-link {
+    display: block;
+    padding: 12px 30px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    font-weight: 400;
+    font-family: 'Salesforce Sans', sans-serif;
+    letter-spacing: 0.3px;
+}
+
+.dropdown-link:hover {
+    color: rgba(255, 255, 255, 0.7);
+    background-color: rgba(0, 0, 0, 0.6); /* 0.6 = 60% opacity */
+
+}
+
+/* ===== HEADER RIGHT (CONTACT BUTTON) ===== */
+.header-right {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+}
+
+/* Contact Button */
+.contact-btn {
+    background: transparent;
+    color: #fff;
+    border: 1px solid #fff;
+    padding: 11px 26px;
+    border-radius: 0;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.8px;
+    transition: all 0.3s ease;
+    display: inline-block;
+    text-transform: capitalize;
+    font-family: 'Salesforce Sans', sans-serif;
+}
+
+.contact-btn:hover {
+    background: #fff;
+    color: #958d7e;
+}
+
+/* ===== HAMBURGER MENU ===== */
+.hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 10px;
+    justify-self: end;
+}
+
+.hamburger span {
+    width: 28px;
+    height: 2.5px;
+    background: #fff;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+/* ===== MOBILE MENU ===== */
+.mobile-menu {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    height: 100vh;
+    width: 350px;
+    max-width: 85%;
+    background: #1a1a1a;
+    z-index: 1002;
+    transition: right 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    overflow-y: auto;
+}
+
+.mobile-menu.show {
+    right: 0;
+}
+
+.mobile-nav-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 25px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(149,141,126,.95);
+}
+
+.mobile-logo {
+    height: 40px;
+    width: auto;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 40px;
+    font-weight: 300;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+    color: rgba(255, 255, 255, 0.7);
+    transform: rotate(90deg);
+}
+
+.mobile-nav {
+    padding: 20px 0;
+    background: #1a1a1a;
+}
+
+.mobile-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mobile-nav-list > li {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mobile-nav-link {
+    display: block;
+    padding: 18px 25px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 400;
+    transition: all 0.3s ease;
+    font-family: 'Salesforce Sans', sans-serif;
+    letter-spacing: 0.5px;
+}
+
+.mobile-nav-link:hover {
+    color: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.03);
+    padding-left: 30px;
+}
+
+.mobile-dropdown {
+    max-height: 0;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.3);
+    transition: max-height 0.4s ease;
+}
+
+.mobile-dropdown.show {
+    max-height: 300px;
+}
+
+.mobile-nav-sublink {
+    display: block;
+    padding: 15px 25px 15px 45px;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    font-family: 'Salesforce Sans', sans-serif;
+    letter-spacing: 0.3px;
+}
+
+.mobile-nav-sublink:hover {
+    color: #ffffff;
+    padding-left: 50px;
+}
+
+.mobile-contact-btn {
+    display: block;
+    margin: 25px 25px;
+    padding: 15px;
+    background: transparent;
+    color: #fff;
+    border: 1px solid #fff;
+    text-align: center;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 400;
+    border-radius: 0;
+    transition: all 0.3s ease;
+    text-transform: capitalize;
+    letter-spacing: 0.8px;
+    font-family: 'Salesforce Sans', sans-serif;
+}
+
+.mobile-contact-btn:hover {
+    background: #fff;
+    color: #1a1a1a;
+}
+
+/* ===== OVERLAY ===== */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(3px);
+    z-index: 1001;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 1200px) {
+    .header-container {
+        padding: 20px 40px;
+        grid-template-columns: 180px 1fr 180px;
+    }
+
+    .revi-header.scrolled .header-container {
+        padding: 12px 40px;
+    }
+
+    .nav-list {
+        gap: 35px;
+    }
+
+    .nav-link {
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 950px) {
+    .desktop-nav {
+        display: none;
+    }
+
+    .header-right {
+        display: none;
+    }
+
+    .hamburger {
+        display: flex;
+    }
+
+    .header-container {
+        padding: 18px 25px;
+        grid-template-columns: 1fr auto;
+    }
+
+    .revi-header.scrolled .header-container {
+        padding: 12px 25px;
+    }
+
+    .logo-image {
+        width: 50px;
+    }
+
+    .revi-header.scrolled .logo-image {
+        width: 45px;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-container {
+        padding: 15px 20px;
+    }
+
+    .revi-header.scrolled .header-container {
+        padding: 10px 20px;
+    }
+
+    .logo-image {
+        width: 45px;
+    }
+
+    .revi-header.scrolled .logo-image {
+        width: 40px;
+    }
+
+    .mobile-menu {
+        width: 300px;
+    }
+
+    .hamburger span {
+        width: 24px;
+    }
+}
+
+/* ===== SMOOTH SCROLLING OFFSET ===== */
+html {
+    scroll-padding-top: 90px;
+}

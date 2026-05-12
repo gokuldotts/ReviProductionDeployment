@@ -1,0 +1,49 @@
+<template>
+    <lightning-layout multiple-rows horizontal-align="space" class="slds-p-around_medium slds-m-top_none slds-p-top_none">
+        
+        <template for:each={uploadFiles} for:item="file" for:index="index">
+            <lightning-layout-item size="6" key={file.index}>
+                <div class="custom-box slds-m-right--small">
+                    <lightning-file-upload data-index={index} label={file.label} required={file.required} name="fileUploader" accept={acceptedFormats} onuploadfinished={handleUploadFinished}></lightning-file-upload>
+                </div>
+                <template if:true={file.isFileUploaded}>
+                    <div title="Remove File" class="fileName">{file.fileName} <span data-index={index} onclick={removeUploadedImage} class="removeImg">x</span></div>
+                </template>
+            </lightning-layout-item>
+        </template>
+
+        <lightning-layout-item size="6">
+        </lightning-layout-item>
+        
+        <!-- <lightning-layout-item size="6" >
+            <div class="custom-box slds-m-right--small">
+                <lightning-file-upload label="Emirates ID of the signatory" name="fileUploader" accept={acceptedFormats} record-id={recordId} onuploadfinished={handleUploadFinished}></lightning-file-upload>
+            </div>
+        </lightning-layout-item>
+        <lightning-layout-item size="6" >
+            <div class="custom-box slds-m-right--small">
+                <lightning-file-upload label="Passport Copy of the signatory" name="fileUploader" accept={acceptedFormats} record-id={recordId} onuploadfinished={handleUploadFinished}></lightning-file-upload>
+            </div>
+        </lightning-layout-item>
+        <lightning-layout-item size="6" >
+            <div class="custom-box slds-m-right--small">
+                <lightning-file-upload label="POA/MOA" name="fileUploader" accept={acceptedFormats} record-id={recordId} onuploadfinished={handleUploadFinished}></lightning-file-upload>
+            </div>
+        </lightning-layout-item>
+        <lightning-layout-item size="6" >
+            <div class="custom-box slds-m-right--small">
+                <lightning-file-upload label="Real Estate Office Registration Certificate" name="fileUploader" accept={acceptedFormats} record-id={recordId} onuploadfinished={handleUploadFinished}></lightning-file-upload>
+            </div>
+        </lightning-layout-item>
+        <lightning-layout-item size="6" >
+            <div class="custom-box slds-m-right--small">
+                <lightning-file-upload label="DED Trade License" name="fileUploader" accept={acceptedFormats} record-id={recordId} onuploadfinished={handleUploadFinished}></lightning-file-upload>
+            </div>
+        </lightning-layout-item>
+        <lightning-layout-item size="6" >
+            <div class="custom-box slds-m-right--small">
+                <lightning-file-upload label="VAT Registration Certificate" name="fileUploader" accept={acceptedFormats} record-id={recordId} onuploadfinished={handleUploadFinished}></lightning-file-upload>
+            </div>
+        </lightning-layout-item> -->
+    </lightning-layout>
+</template>

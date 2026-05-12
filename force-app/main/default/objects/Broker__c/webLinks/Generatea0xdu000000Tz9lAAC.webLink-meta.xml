@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebLink xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Generatea0xdu000000Tz9lAAC</fullName>
+    <availability>online</availability>
+    <displayType>button</displayType>
+    <encodingKey>UTF-8</encodingKey>
+    <linkType>url</linkType>
+    <masterLabel>Generate Broker Agreement</masterLabel>
+    <openType>replace</openType>
+    <protected>false</protected>
+    <url>{!URLFOR($Site.BaseUrl + &apos;/apex/dfsle__gendocumentgenerator&apos;, null, [sId = Broker__c.Id, templateId = &apos;a0xdu000000Tz9lAAC&apos;, recordId = Broker__c.Id, title = &apos;Test IFA&apos;])}</url>
+</WebLink>

@@ -1,0 +1,196 @@
+<template>
+    <div class="slds-p-around_medium slds-m-top_none slds-p-top_none">
+        <!-- Brokerage Information -->
+        <section class="slds-card slds-m-bottom_medium">
+            <div class="slds-card__header slds-grid">
+                <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                    <div class="slds-media__figure">
+                        <!-- <lightning-icon icon-name="standard:account" size="small"></lightning-icon> -->
+                    </div>
+                    <div class="slds-media__body">
+                        <h2 class="slds-card__header-title slds-text-heading_medium">
+                            Brokerage Information
+                        </h2>
+                    </div>
+                </header>
+            </div>
+
+            <div class="slds-card__body slds-card__body_inner">
+                <lightning-layout multiple-rows horizontal-align="spread">
+
+                    <!-- Row 1: Name + Email -->
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input
+                                type="text"
+                                name="Name"
+                                value={record.Name}
+                                label="Broker Name"
+                                required
+                                onchange={handleChange}>
+                            </lightning-input>
+                        </div>
+                    </lightning-layout-item>
+
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input
+                                type="email"
+                                name="Email__c"
+                                value={record.Email__c}
+                                label="Email"
+                                required
+                                onchange={handleChange}>
+                            </lightning-input>
+                        </div>
+                    </lightning-layout-item>
+
+                    <!-- Row 2: Country Code + Mobile -->
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-combobox
+                                name="Primary_Mobile_Code__c"
+                                label="Country Code"
+                                value={record.Primary_Mobile_Code__c}
+                                placeholder="Select Country Code"
+                                options={primaryMobileCodeOptions}
+                                required
+                                onchange={handleChange}>
+                            </lightning-combobox>
+                        </div>
+                    </lightning-layout-item>
+
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input
+                                type="tel"
+                                name="Primary_Mobile_Number__c"
+                                value={record.Primary_Mobile_Number__c}
+                                label="Mobile Number"
+                                required
+                                onchange={handleChange}
+                                onkeydown={handlePhoneKeyDown}
+                                onfocus={handlePhoneFocus}>
+                            </lightning-input>
+                        </div>
+                    </lightning-layout-item>
+
+                </lightning-layout>
+            </div>
+        </section>
+
+
+        <!-- Personal ID -->
+        <section class="slds-card slds-m-bottom_medium">
+            <div class="slds-card__header slds-grid">
+                <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                    <div class="slds-media__figure">
+                        <!-- <lightning-icon icon-name="standard:individual" size="small"></lightning-icon> -->
+                    </div>
+                    <div class="slds-media__body">
+                        <h2 class="slds-card__header-title slds-text-heading_medium">Personal ID</h2>
+                    </div>
+                </header>
+            </div>
+            <div class="slds-card__body slds-card__body_inner">
+                <lightning-layout multiple-rows horizontal-align="spread">
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input type="text" name="Emirates_Id_Number__c" value={record.Emirates_Id_Number__c} label="Emirates Id Number" required onchange={handleChange}></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+<label class="slds-form-element__label slds-no-flex" for="eid-expiry">
+    <abbr class="slds-required" title="required">*</abbr> Emirates Id Expiry Date
+</label>
+<lightning-input type="date" name="Emirates_Id_Expiry_Date__c" value={record.Emirates_Id_Expiry_Date__c} variant="label-hidden" required onchange={handleChange} data-id="eid-expiry"></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input type="text" name="Passport_Number__c" value={record.Passport_Number__c} label="Passport Number" required onchange={handleChange}></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+<label class="slds-form-element__label slds-no-flex" for="passport-expiry">
+    <abbr class="slds-required" title="required">*</abbr> Passport Expiry Date
+</label>
+<lightning-input type="date" name="Passport_Expiry_Date__c" value={record.Passport_Expiry_Date__c} variant="label-hidden" required onchange={handleChange} data-id="passport-expiry"></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input type="text" name="License_No__c" value={record.License_No__c} label="Trade License No." required onchange={handleChange}></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+<label class="slds-form-element__label slds-no-flex" for="trade-expiry">
+    <abbr class="slds-required" title="required">*</abbr> Trade License Expiry Date
+</label>
+<lightning-input type="date" name="License_Expiry_Date__c" value={record.License_Expiry_Date__c} variant="label-hidden" required onchange={handleChange} data-id="trade-expiry"></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input type="text" name="RERA_Registration_No__c" value={record.RERA_Registration_No__c} label="RERA Registration No." required onchange={handleChange}></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+<label class="slds-form-element__label slds-no-flex" for="rera-expiry">
+    <abbr class="slds-required" title="required">*</abbr> RERA Registration Expiry Date
+</label>
+<lightning-input type="date" name="RERA_Registration_Expiry_Date__c" value={record.RERA_Registration_Expiry_Date__c} variant="label-hidden" required onchange={handleChange} data-id="rera-expiry"></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </div>
+        </section>
+
+        <!-- Address Details -->
+        <section class="slds-card">
+            <div class="slds-card__header slds-grid">
+                <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                    <div class="slds-media__figure">
+                        <!-- <lightning-icon icon-name="standard:address" size="small"></lightning-icon> -->
+                    </div>
+                    <div class="slds-media__body">
+                        <h2 class="slds-card__header-title slds-text-heading_medium">Address Details</h2>
+                    </div>
+                </header>
+            </div>
+            <div class="slds-card__body slds-card__body_inner">
+                <lightning-layout multiple-rows horizontal-align="spread">
+                    <lightning-layout-item size="12">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input type="text" name="Street__c" value={record.Street__c} label="Street" required onchange={handleChange}></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input type="text" name="City__c" value={record.City__c} label="City" required onchange={handleChange}></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input type="text" name="State_Province__c" value={record.State_Province__c} label="State/Province" required onchange={handleChange}></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input type="text" name="Country__c" value={record.Country__c} label="Country" required onchange={handleChange}></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6">
+                        <div class="custom-box slds-m-right_small">
+                            <lightning-input type="text" name="Zip_Postal_Code__c" value={record.Zip_Postal_Code__c} label="Zip/Postal Code" onchange={handleChange}></lightning-input>
+                        </div>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </div>
+        </section>
+    </div>
+</template>

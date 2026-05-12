@@ -1,0 +1,20 @@
+.custom-box{
+	display: inline-block;
+}
+.fileName{
+	display: inline-block;
+    background: #e2d5b7;
+    padding: 4px 25px 4px 10px;
+    font-size: 11px;
+    border-radius: 10px;
+	position: relative;
+}
+.removeImg{
+	font-size: 15px; font-weight: bold;
+	color: red;
+	position: absolute;
+	top: -1px; right: 8px; cursor: pointer;
+}
+.custombutton {
+    background: #d4c7b0 !important;
+}

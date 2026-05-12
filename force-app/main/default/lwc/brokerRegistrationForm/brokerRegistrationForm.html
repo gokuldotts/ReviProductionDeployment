@@ -1,0 +1,101 @@
+<template>
+    <template if:true={showSpinner}>
+        <div class="exampleHolder">
+            <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+        </div>
+    </template>
+
+    <div class={fullWrapperClass}>
+        <template if:false={isSuccessMsg}>
+
+            <lightning-progress-indicator
+                current-step={currentStep}
+                class="premiumProgress"
+                type="path"
+                variant="base">
+
+                <lightning-progress-step label="Company Information" value="1"></lightning-progress-step>
+                <lightning-progress-step label="Owner Details" value="2"></lightning-progress-step>
+                <lightning-progress-step label="Agent Information" value="3"></lightning-progress-step>
+                <lightning-progress-step label="Attachments" value="4"></lightning-progress-step>
+            </lightning-progress-indicator>
+
+            <div class="contentSection">
+                <lightning-messages></lightning-messages>
+
+                <!-- STEP 1 -->
+                <div class="step1 sectionCard">
+                    <div class="formCard">
+                        <c-broker-registration-form-step1
+                            onbrokertypechange={handleBrokerTypeFromChild}>
+                        </c-broker-registration-form-step1>
+                    </div>
+
+                    <div class="buttonSection">
+                        <button class="btn primary" data-id="2" onclick={goToStep}>
+                            Next
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 2 -->
+                <div class="step2 slds-hide sectionCard">
+                    <div class="formCard">
+                        <c-broker-registration-form-step2 brokerage-type={brokerageType}>
+                        </c-broker-registration-form-step2>
+                    </div>
+
+                    <div class="buttonSection">
+                        <button class="btn secondary" data-id="1" onclick={goToPrevStep}>
+                            Previous
+                        </button>
+                        <button class="btn primary" data-id="3" onclick={goToStep}>
+                            Next
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 3 -->
+                <div class="step3 slds-hide sectionCard">
+                    <div class="formCard">
+                        <c-broker-registration-form-step3 brokerage-type={brokerageType}>
+                        </c-broker-registration-form-step3>
+                    </div>
+
+                    <div class="buttonSection">
+                        <button class="btn secondary" data-id="2" onclick={goToPrevStep}>
+                            Previous
+                        </button>
+                        <button class="btn primary" data-id="4" onclick={goToStep}>
+                            Next
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STEP 4 -->
+                <div class="step4 slds-hide sectionCard">
+                    <div class="formCard">
+                        <c-broker-registration-form-step4 brokerage-type={brokerageType}>
+                        </c-broker-registration-form-step4>
+                    </div>
+
+                    <div class="buttonSection">
+                        <button class="btn secondary" data-id="3" onclick={goToPrevStep}>
+                            Previous
+                        </button>
+                        <button class="btn primary" onclick={onClickFinish}>
+                            Finish
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </template>
+
+        <template if:true={isSuccessMsg}>
+            <div class="successMsg">
+                Submission was successful. We will review your details and get back to you.
+            </div>
+        </template>
+    </div>
+</template>

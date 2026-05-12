@@ -7,10 +7,5 @@
     <columns>Is_Active__c</columns>
     <columns>CREATED_DATE</columns>
     <filterScope>Everything</filterScope>
-    <filters>
-        <field>NAME</field>
-        <operation>notContain</operation>
-        <value>CSL Testing,CSLTest</value>
-    </filters>
     <label>All</label>
 </ListView>

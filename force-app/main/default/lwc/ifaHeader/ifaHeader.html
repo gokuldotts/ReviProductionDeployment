@@ -1,0 +1,70 @@
+<template>
+    <header class={headerClass}>
+        <div class="header-container">
+            <!-- Logo LEFT -->
+            <div class="logo-section">
+                <a href="https://revirealty.com/" class="logo-link" target="_blank" rel="noopener noreferrer">
+                    <img src={logoImage} alt="Revi Realty Logo" class="logo-image">
+                </a>
+            </div>
+
+            <!-- Desktop Navigation CENTER -->
+            <nav class="desktop-nav">
+                <ul class="nav-list">
+                    <li><a href="https://revirealty.com/" class="nav-link" target="_blank" rel="noopener noreferrer">Home</a></li>
+                    <li><a href="https://revirealty.com/about/" class="nav-link" target="_blank" rel="noopener noreferrer">About</a></li>
+                    <li class="has-dropdown">
+                        <a href="https://revirealty.com/projects/" class="nav-link" target="_blank" rel="noopener noreferrer">Projects</a>
+                        <ul class="dropdown-menu">
+                            <li><a href="https://revirealty.com/projects/mas-barsha-residency/" class="dropdown-link" target="_blank" rel="noopener noreferrer">Mas Barsha Residency</a></li>
+                            <li><a href="https://revirealty.com/projects/park-view-tower/" class="dropdown-link" target="_blank" rel="noopener noreferrer">Park View Tower</a></li>
+                            <li><a href="https://revirealty.com/projects/mass-silicon-oasis/" class="dropdown-link" target="_blank" rel="noopener noreferrer">Mas Silicon Oasis</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="https://revirealty.com/services/" class="nav-link" target="_blank" rel="noopener noreferrer">Services</a></li>
+                    <li><a href="https://revirealty-masbarsharesidence.3mdtwin.com" class="nav-link" target="_blank" rel="noopener noreferrer">Virtual Tour</a></li>
+                </ul>
+            </nav>
+
+            <!-- Contact Button RIGHT -->
+            <div class="header-right">
+                <a href="https://revirealty.com/#getintouch" class="contact-btn" target="_blank" rel="noopener noreferrer">Contact Us</a>
+            </div>
+
+            <!-- Mobile Hamburger -->
+            <div class="hamburger" onclick={toggleMenu}>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Overlay -->
+        <div class={mobileMenuClass}>
+            <div class="mobile-nav-header">
+                <img src={logoImage} alt="Revi Realty Logo" class="mobile-logo">
+                <button class="close-btn" onclick={closeMenu}>×</button>
+            </div>
+            <nav class="mobile-nav">
+                <ul class="mobile-nav-list">
+                    <li><a href="https://revirealty.com/" class="mobile-nav-link" onclick={closeMenu} target="_blank" rel="noopener noreferrer">Home</a></li>
+                    <li><a href="https://revirealty.com/about/" class="mobile-nav-link" onclick={closeMenu} target="_blank" rel="noopener noreferrer">About</a></li>
+                    <li>
+                        <a href="https://revirealty.com/projects/" class="mobile-nav-link" onclick={toggleProjectsDropdown} target="_blank" rel="noopener noreferrer">Projects</a>
+                        <ul class={projectsDropdownClass}>
+                            <li><a href="https://revirealty.com/projects/mas-barsha-residency/" class="mobile-nav-sublink" onclick={closeMenu} target="_blank" rel="noopener noreferrer">Mas Barsha Residency</a></li>
+                            <li><a href="https://revirealty.com/projects/park-view-tower/" class="mobile-nav-sublink" onclick={closeMenu} target="_blank" rel="noopener noreferrer">Park View Tower</a></li>
+                            <li><a href="https://revirealty.com/projects/mass-silicon-oasis/" class="mobile-nav-sublink" onclick={closeMenu} target="_blank" rel="noopener noreferrer">Mas Silicon Oasis</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="https://revirealty.com/services/" class="mobile-nav-link" onclick={closeMenu} target="_blank" rel="noopener noreferrer">Services</a></li>
+                    <li><a href="https://revirealty-masbarsharesidence.3mdtwin.com" class="mobile-nav-link" onclick={closeMenu} target="_blank" rel="noopener noreferrer">Virtual Tour</a></li>
+                    <li><a href="https://revirealty.com/#getintouch" class="mobile-contact-btn" onclick={closeMenu} target="_blank" rel="noopener noreferrer">Contact Us</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Overlay for mobile menu -->
+        <div class={overlayClass} onclick={closeMenu}></div>
+    </header>
+</template>

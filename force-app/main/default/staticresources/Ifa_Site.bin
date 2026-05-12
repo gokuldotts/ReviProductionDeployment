@@ -1,0 +1,81 @@
+label.slds-form-element__label.slds-no-flex {
+    color: black;
+    font-size: 12px;
+        line-height: 2;
+}
+
+label.slds-form-element__label {
+    color: black;
+}
+button.slds-button.slds-button_neutral {
+    background: #C6A256;
+    color: white;
+    width: auto;
+    height: 35px;
+    font-size: 14px;
+    font-family: sans-serif;
+    border: none;
+}
+button.slds-button.slds-button_brand {
+    background: #1a3d7c;
+}
+.slds-path__nav .slds-is-active:first-child .slds-path__link {
+    height: var(--lwc-heightSalesPath, 2rem);
+    background: #2e446a;
+}
+lightning-progress-step.slds-is-active.slds-path__item.slds-is-current {
+    background: #2e446a;
+}
+.slds-path__nav .slds-is-current:first-child:before, .slds-path__nav .slds-is-current:first-child:after {
+    background: #2e446a;
+}
+label.slds-form-element__label.slds-no-flex
+
+ {
+    font-size: 14px;
+    color: #1C1C1C;
+}
+.cCenterPanel.slds-m-top--x-large.slds-p-horizontal--medium {
+    background: #f3ede2;
+}
+.slds-input {
+    border: 2px solid #E0E0E0 !important;
+}
+
+
+.button.slds-button.slds-button_brand {
+    background: #d4c7b0 !important;
+}
+
+
+.slds-path__nav .slds-is-active:before, .slds-path__nav .slds-is-active:after{
+ background: #c6a357;
+}
+
+.slds-input:focus {
+    --slds-c-input-shadow: #ffffff;
+    --slds-c-input-color-border: inherit;
+    outline: 0;
+}
+
+button.slds-button.slds-button_neutral {
+    background: #014486 !important;
+    color: #ffff !important;
+}
+
+.slds-button {
+     background: #014486 !important;
+    color: #ffff !important;
+}
+
+.slds-button_neutral, .slds-button--neutral {
+  background: #014486 !important;
+}
+.slds-button slds-button_neutral{
+      background: #014486 !important;
+    color: #ffff !important;
+}
+
+button.slds-button.slds-button_neutral {
+    background: black;
+}

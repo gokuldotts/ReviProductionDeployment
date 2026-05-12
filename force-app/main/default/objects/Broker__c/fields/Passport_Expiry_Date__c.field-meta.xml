@@ -3,7 +3,7 @@
     <fullName>Passport_Expiry_Date__c</fullName>
     <label>Passport Expiry Date</label>
     <required>false</required>
-    <trackHistory>true</trackHistory>
+    <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Date</type>
 </CustomField>
