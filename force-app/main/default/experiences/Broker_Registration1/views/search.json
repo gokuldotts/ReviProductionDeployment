@@ -1,0 +1,48 @@
+{
+  "appPageId" : "c5af264e-18a6-4203-8d87-7ba88767f6fa",
+  "componentName" : "siteforce:sldsOneColLayout",
+  "dataProviders" : [ ],
+  "id" : "5445902e-b604-42ea-86a7-883f66ac1f5f",
+  "label" : "Search",
+  "regions" : [ {
+    "id" : "4bc77cc0-5170-4149-b4ab-e050c2256365",
+    "regionName" : "header",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "scopes" : [ {
+          "isPublic" : true,
+          "name" : "FeedPost"
+        }, {
+          "isPublic" : true,
+          "name" : "KnowledgeArticleVersion"
+        }, {
+          "isPublic" : false,
+          "name" : "Case"
+        }, {
+          "isPublic" : true,
+          "name" : "CollaborationGroup"
+        } ],
+        "searchResultFiltering" : true,
+        "searchTerm" : "{!term}",
+        "showTopResults" : true
+      },
+      "componentName" : "forceCommunity:search",
+      "id" : "97b8a295-45a2-43b6-9c3e-cd742451331d",
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "8e7f5da9-596d-47e3-9ba8-25c8fc03ac07",
+    "regionName" : "content",
+    "type" : "region"
+  }, {
+    "id" : "ff8734b9-01a1-4835-af8f-15753048a22f",
+    "regionName" : "footer",
+    "type" : "region"
+  } ],
+  "themeLayoutType" : "Inner",
+  "type" : "view",
+  "viewType" : "global-search"
+}

@@ -1,0 +1,62 @@
+{
+  "appPageId" : "c5af264e-18a6-4203-8d87-7ba88767f6fa",
+  "componentName" : "siteforce:sldsOneColLayout",
+  "dataProviders" : [ ],
+  "id" : "e3c0c8c6-c346-4d09-8bbd-6da0679d8ff4",
+  "label" : "Home",
+  "regions" : [ {
+    "components" : [ {
+      "componentAttributes" : { },
+      "componentName" : "c:ifaHeader",
+      "id" : "c1b7fc40-22a5-45f0-bd9e-d9e475ce18c0",
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "1c8a0768-3ef2-4a85-a9bf-fa2923898b80",
+    "regionName" : "header",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : { },
+      "componentName" : "c:brokerRegistrationForm",
+      "id" : "45851f01-4767-498b-9619-50985cd5856d",
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "d959159c-457c-4497-83e0-391956bc2a9e",
+    "regionName" : "content",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : { },
+      "componentName" : "c:ifaFooter",
+      "id" : "8976cda4-8f8d-431f-a70b-52c153f711b9",
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "68dfdb16-a827-44a1-89b7-152bace1ea0b",
+    "regionName" : "footer",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "customHeadTags" : "",
+        "description" : "",
+        "title" : "Home"
+      },
+      "componentName" : "forceCommunity:seoAssistant",
+      "id" : "e59b6a36-adc3-40d2-a0d4-44214714cf64",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "d79b4719-528e-4cb6-9573-206de391711c",
+    "regionName" : "sfdcHiddenRegion",
+    "type" : "region"
+  } ],
+  "themeLayoutType" : "Inner",
+  "type" : "view",
+  "viewType" : "home"
+}

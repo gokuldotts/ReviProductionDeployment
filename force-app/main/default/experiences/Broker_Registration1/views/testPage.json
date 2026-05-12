@@ -1,0 +1,89 @@
+{
+  "appPageId" : "c5af264e-18a6-4203-8d87-7ba88767f6fa",
+  "componentName" : "siteforce:dynamicLayout",
+  "dataProviders" : [ ],
+  "id" : "571ecd27-8559-4b74-bc88-921e2dcb7873",
+  "label" : "Test page",
+  "regions" : [ {
+    "components" : [ {
+      "componentAttributes" : {
+        "background" : "background: rgba(0,0,0,0)",
+        "backgroundOverlay" : "rgba(0,0,0,0.5)",
+        "contentAreaWidth" : 100,
+        "sectionConfig" : {
+          "UUID" : "c12ef112-786f-453b-8dbd-ef0af7bcd039",
+          "columns" : [ {
+            "UUID" : "bd325f2e-1fc5-4d06-989c-98bfdcce338e",
+            "columnKey" : "1",
+            "columnName" : "Column 1",
+            "columnWidth" : "12",
+            "seedComponents" : [ ]
+          } ]
+        },
+        "sectionHeight" : 300
+      },
+      "componentName" : "forceCommunity:section",
+      "id" : "c12ef112-786f-453b-8dbd-ef0af7bcd039",
+      "regions" : [ {
+        "components" : [ {
+          "componentAttributes" : { },
+          "componentName" : "c:brokerRegistrationFormStep1",
+          "id" : "d0c1a545-6d3f-4b90-bcbf-76ed74ea0801",
+          "renderPriority" : "NEUTRAL",
+          "renditionMap" : { },
+          "type" : "component"
+        }, {
+          "componentAttributes" : { },
+          "componentName" : "c:brokerRegistrationFormStep2",
+          "id" : "37fa161e-3bfc-468b-a280-b02596a15dfd",
+          "renderPriority" : "NEUTRAL",
+          "renditionMap" : { },
+          "type" : "component"
+        }, {
+          "componentAttributes" : { },
+          "componentName" : "c:brokerRegistrationFormStep3",
+          "id" : "5206dee6-60b8-4774-b47b-1ec518f187c1",
+          "renderPriority" : "NEUTRAL",
+          "renditionMap" : { },
+          "type" : "component"
+        }, {
+          "componentAttributes" : { },
+          "componentName" : "c:brokerRegistrationFormStep4",
+          "id" : "34324043-a565-437f-98b6-06c3f182bd32",
+          "renderPriority" : "NEUTRAL",
+          "renditionMap" : { },
+          "type" : "component"
+        } ],
+        "id" : "bd325f2e-1fc5-4d06-989c-98bfdcce338e",
+        "regionLabel" : "Column 1",
+        "regionName" : "1",
+        "renditionMap" : { },
+        "type" : "region"
+      } ],
+      "renderPriority" : "NEUTRAL",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "8837d65f-d378-4f11-9b99-ee8169754f63",
+    "regionName" : "content",
+    "type" : "region"
+  }, {
+    "components" : [ {
+      "componentAttributes" : {
+        "customHeadTags" : "",
+        "description" : "",
+        "title" : "Test page"
+      },
+      "componentName" : "forceCommunity:seoAssistant",
+      "id" : "885d3597-28e8-46a1-a1e4-dcd870ac3024",
+      "renditionMap" : { },
+      "type" : "component"
+    } ],
+    "id" : "12b84d9b-c7f9-4579-83a0-aa8f3b03c78f",
+    "regionName" : "sfdcHiddenRegion",
+    "type" : "region"
+  } ],
+  "themeLayoutType" : "Inner",
+  "type" : "view",
+  "viewType" : "custom-test-page"
+}

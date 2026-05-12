@@ -1,0 +1,12 @@
+{
+  "activeViewId" : "571ecd27-8559-4b74-bc88-921e2dcb7873",
+  "appPageId" : "c5af264e-18a6-4203-8d87-7ba88767f6fa",
+  "configurationTags" : [ ],
+  "devName" : "Test_page__c",
+  "id" : "42843b5b-acee-4d7e-b76c-dac22768419c",
+  "label" : "Test page",
+  "pageAccess" : "UseParent",
+  "routeType" : "custom-test-page",
+  "type" : "route",
+  "urlPrefix" : "test-page"
+}

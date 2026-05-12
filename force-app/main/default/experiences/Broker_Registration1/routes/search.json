@@ -1,0 +1,12 @@
+{
+  "activeViewId" : "5445902e-b604-42ea-86a7-883f66ac1f5f",
+  "appPageId" : "c5af264e-18a6-4203-8d87-7ba88767f6fa",
+  "configurationTags" : [ ],
+  "devName" : "Search",
+  "id" : "d4b0d4d4-5289-46b9-a5e7-d48f499602c1",
+  "label" : "Search",
+  "pageAccess" : "UseParent",
+  "routeType" : "global-search",
+  "type" : "route",
+  "urlPrefix" : "global-search"
+}
