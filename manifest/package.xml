@@ -2,6 +2,7 @@
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
 	<types>
 		<members>BrokerRegistrationFormController</members>
+		<members>BrokerRegistrationFormControllerTest</members>
 		<name>ApexClass</name>
 	</types>
 	<types>
@@ -130,7 +131,8 @@
 
     <types>
         <members>Header_Logo_broker_Site</members> 
-<members>Ifa_Site</members>
+		<members>Ifa_Site</members>
+		<members>Footer_Logo_broker_Site</members>
         <name>StaticResource</name>
     </types>
 	<version>65.0</version>

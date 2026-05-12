@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Queue xmlns="http://soap.sforce.com/2006/04/metadata">
-    <doesIncludeBosses>true</doesIncludeBosses>
     <doesSendEmailToMembers>false</doesSendEmailToMembers>
     <name>Broker Agency Approver Queue</name>
     <queueMembers>
         <users>
-            <user>help@dotts.tech</user>
+            <user>help@dotts.tech.prod</user>
         </users>
     </queueMembers>
     <queueSobject>
