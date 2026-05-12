@@ -202,7 +202,7 @@
         <actionName>doco__ProcessBuilder_Extension_Doc</actionName>
         <actionType>apex</actionType>
         <connector>
-            <targetReference>Copy_1_of_Document_Preview</targetReference>
+            <targetReference>Update_Reservation_Generated_On</targetReference>
         </connector>
         <flowTransactionModel>Automatic</flowTransactionModel>
         <inputParameters>
@@ -302,7 +302,7 @@
         <actionName>doco__ProcessBuilder_Extension_Doc</actionName>
         <actionType>apex</actionType>
         <connector>
-            <targetReference>Copy_1_of_Copy_1_of_Document_Preview</targetReference>
+            <targetReference>Update_Reservation_Date</targetReference>
         </connector>
         <flowTransactionModel>Automatic</flowTransactionModel>
         <inputParameters>
@@ -836,6 +836,13 @@
                 <numberValue>0.0</numberValue>
             </value>
         </filters>
+        <filters>
+            <field>Due_Date__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
         <inputAssignments>
             <field>Due_Date__c</field>
             <value>
@@ -898,10 +905,86 @@
                 <numberValue>0.0</numberValue>
             </value>
         </filters>
+        <filters>
+            <field>Due_Date__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
         <inputAssignments>
             <field>Due_Date__c</field>
             <value>
                 <elementReference>Add_7_Days</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Installment__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Copy_2_of_Update_Reservation_Generated_On</name>
+        <label>Copy 2 of Update Reservation Generated On</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Copy_1_of_Copy_1_of_Document_Preview</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Reservation_Generated_On__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Reservation_Generated_On__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Opportunity</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Copy_3_of_Update_Reservation_Date</name>
+        <label>Copy 3 of Update Reservation Date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Copy_1_of_Document_Preview</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Opportunity__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Sequence_Number__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Due_Date__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Due_Date__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
             </value>
         </inputAssignments>
         <object>Installment__c</object>
@@ -931,6 +1014,75 @@
         </filters>
         <inputAssignments>
             <field>Booking_Due_Date__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Opportunity</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_Reservation_Date</name>
+        <label>Update Reservation Date</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Copy_2_of_Update_Reservation_Generated_On</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Opportunity__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Sequence_Number__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Due_Date__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Due_Date__c</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Installment__c</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_Reservation_Generated_On</name>
+        <label>Update Reservation Generated On</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Copy_3_of_Update_Reservation_Date</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Reservation_Generated_On__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Reservation_Generated_On__c</field>
             <value>
                 <elementReference>$Flow.CurrentDate</elementReference>
             </value>
