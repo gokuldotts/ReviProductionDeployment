@@ -1,4 +1,4 @@
-public class BrokerTriggerHelper {
+public without sharing class BrokerTriggerHelper {
     public static void createDocuments(List<Broker__c> brokerList){
         List<Document_Set_Up_Config__mdt> documentList = [SELECT Id, MasterLabel FROM Document_Set_Up_Config__mdt WHERE Sobject__c ='Broker__c'];
         List<Document__c> docListForBrokerDoc = new List<Document__c>();
