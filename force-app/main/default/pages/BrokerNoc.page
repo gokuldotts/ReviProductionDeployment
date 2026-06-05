@@ -1,0 +1,284 @@
+<apex:page controller="BrokerNOCController"
+           renderAs="pdf"
+           applyBodyTag="false"
+           showHeader="false"
+           sidebar="false"
+           standardStylesheets="false"
+           action="{!updateBrokerStatus}"
+           >
+
+    <head>
+        <style type="text/css">
+
+            @page {
+                size: A4;
+                margin: 1in 1in 1in 1in;
+
+                @top-center {
+                    content: element(header);
+                }
+
+                @bottom-center {
+                    content: element(footer);
+                }
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: Arial, sans-serif;
+                font-size: 10pt;
+                line-height: 1.2;
+                color: #000;
+            }
+
+            /* ================= HEADER ================= */
+            .header-section {
+                position: running(header);
+                border-bottom: 2px solid #000;
+            }
+
+            .company-name {
+                font-size: 16pt;
+                font-weight: bold;
+                letter-spacing: 0.05em;
+            }
+
+            /* ================= FOOTER ================= */
+            .footer-section {
+                position: running(footer);
+                padding-top: 12px;
+                border-top: 1px solid #000;
+                text-align: center;
+                font-size: 9pt;
+            }
+
+            .footer-line {
+                margin-bottom: 3px;
+            }
+
+            /* ================= PAGE CONTENT ================= */
+            .page-content {
+                margin-top: 20px;
+                margin-bottom: 20px;
+            }
+
+            .date-ref-section {
+                display: table;
+                width: 100%;
+                margin-bottom: 20px;
+            }
+
+            .date-left {
+                display: table-cell;
+                width: 50%;
+            }
+
+            .date-right {
+                display: table-cell;
+                width: 50%;
+                text-align: right;
+            }
+
+            .subject-line {
+                font-weight: bold;
+                text-decoration: underline;
+                margin-bottom: 15px;
+            }
+
+            .salutation {
+                font-weight: bold;
+                margin-bottom: 10px;
+            }
+
+            .body-text {
+                text-align: justify;
+                margin-bottom: 12px;
+            }
+
+            .bold-text {
+                font-weight: bold;
+            }
+
+            .table-title {
+                margin-bottom: 8px;
+                margin-top: 12px;
+            }
+
+            .unit-table {
+                width: 80%;
+                margin: 0 auto; /* Centers the table */
+                border-collapse: collapse;
+                margin-bottom: 15px;
+                border: 1px solid #000;
+
+            }
+
+            .unit-table th {
+                border: 1px solid #000;
+                padding: 8px 10px;
+                font-weight: bold;
+                text-align: center;
+                font-size: 10pt;
+                background-color: #fff;
+            }
+
+            .unit-table td {
+                border: 1px solid #000;
+                padding: 8px 10px;
+                text-align: center;
+                font-size: 10pt;
+            }
+
+            .signature-section {
+                margin-top: 30px;
+                margin-bottom: 60px;
+            }
+
+            .signature-space {
+                margin-bottom: 50px;
+            }
+
+        </style>
+    </head>
+
+    <body>
+
+        <!-- ================= HEADER (REPEATS EVERY PAGE) ================= -->
+        <div class="header-section">
+            <table style="width:100%; border-collapse:collapse;">
+                <tr>
+                    <td style="width:70%; vertical-align:middle;">
+                        <div class="company-name">MAS Real Estate</div>
+                        <div class="company-name">Development L.L.C.</div>
+                    </td>
+                    <td style="width:15%; vertical-align:middle;">
+                        <div class="company-name"></div>
+                        <div class="company-name"></div>
+                    </td>
+                    <td style="width:15%; text-align:right; vertical-align:middle;">
+                        <img src="{!URLFOR($Resource.RightVerticalLogo)}"
+                             style="height:90px; display:block; margin-left:auto;" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+
+        <!-- ================= FOOTER (REPEATS EVERY PAGE) ================= -->
+        <div class="footer-section">
+            <div class="footer-line">
+                Office 413 E, 4th Floor, Al Sahaa Block A,
+                Souk Al Bahar, Dubai Mall, Downtown Dubai, UAE
+            </div>
+            <div class="footer-line">
+                info@revirealty.com
+            </div>
+        </div>
+
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <div class="page-content">
+
+            <!-- Date and Reference -->
+            <div class="date-ref-section">
+                <div class="date-left">
+                    <apex:outputText value="{0, date, d MMMM yyyy}">
+                        <apex:param value="{!TODAY()}" />
+                    </apex:outputText>
+                </div>
+                <div class="date-right">
+                    Ref: {!referenceNumber}
+                </div>
+            </div>
+
+            <!-- Subject Line -->
+            <div class="subject-line">
+                Subject: No Objection Certificate – Marketing
+            </div>
+
+            <!-- Salutation -->
+            <div class="salutation">Hello,</div>
+
+            <!-- Body -->
+            <div class="body-text">
+                <span class="bold-text">Congratulations</span> on receiving the
+                <span class="bold-text">No Objection Certificate (NOC)</span>
+                from Revi Realty Real Estate Development. We are pleased to
+                authorize you to market and promote our project,
+                <span class="bold-text">{!projectName}</span>.
+            </div>
+
+            <div class="body-text">
+                This NOC confirms that <span class="bold-text">{!companyName}</span>
+                is permitted to market the units allocated to you for {!projectName}.
+                You are required to list and promote only the units shared with you
+                and strictly adhere to the prices, payment plans, and terms
+                communicated by the developer.
+            </div>
+
+            <div class="body-text">
+                Any deviation, discount, or change in pricing is not permitted
+                without prior written approval from MAS Real Estate Development L.L.C
+            </div>
+
+            <!-- Unit and Price Table -->
+            <div class="table-title">Unit and Price :</div>
+
+            <table class="unit-table">
+                <thead>
+                    <tr>
+                        <th>UNIT TYPE</th>
+                        <th>UNIT NO</th>
+                        <th>PRICE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <apex:repeat value="{!unitList}" var="unit">
+                        <tr>
+                            <td>{!unit.unitType}</td>
+                            <td>{!unit.unitNumber}</td>
+                            <td>{!unit.price}</td>
+                        </tr>
+                    </apex:repeat>
+                </tbody>
+            </table>
+
+            <div class="body-text">
+                All marketing and promotional activities must be conducted in a
+                professional manner and in full compliance with RERA regulations
+                and the developer's branding and communication guidelines.
+                Any misrepresentation of unit details, pricing, or availability
+                may result in the immediate withdrawal of this NOC.
+            </div>
+
+            <div class="body-text">
+                This NOC is issued solely for marketing purposes and does not
+                grant exclusivity unless explicitly stated. MAS Real Estate
+                Development reserves the right to amend or revoke this
+                authorization at its discretion.
+            </div>
+
+            <div class="body-text">
+                We wish you success in marketing {!projectName} and look forward
+                to a productive and mutually beneficial association.
+            </div>
+
+            <div class="body-text">
+                For any clarification or support, please feel free to contact us.
+            </div>
+
+            <!-- Signature -->
+            <div class="signature-section">
+                <div class="signature-space">Regards,</div>
+                <div class="bold-text">MAS Real Estate Development</div>
+            </div>
+
+        </div>
+
+    </body>
+</apex:page>

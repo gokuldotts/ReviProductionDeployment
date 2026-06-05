@@ -1,0 +1,32 @@
+<template>
+    <div class="slds-p-around_large">
+
+        <h2 class="slds-text-heading_medium slds-text-align_center slds-m-bottom_large">
+            Broker NOC Options
+        </h2>
+
+        <!-- Horizontal Layout -->
+        <div class="slds-grid slds-grid_align-center slds-gutters">
+
+            <!-- Generate Broker NOC -->
+            <div class="slds-col">
+                <lightning-button 
+                    variant="brand"
+                    label="Generate Broker NOC"
+                    onclick={handleGenerateNOC}>
+                </lightning-button>
+            </div>
+
+            <!-- Send NOC -->
+            <div class="slds-col">
+                <lightning-button 
+                    variant="neutral"
+                    label="Send NOC"
+                    onclick={handleSendNOC}>
+                </lightning-button>
+            </div>
+
+        </div>
+
+    </div>
+</template>
