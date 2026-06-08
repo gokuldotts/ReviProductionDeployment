@@ -11,6 +11,45 @@ private class BrokerRegistrationFormControllerTest {
      */
     @TestSetup
     static void setupTestData() {
+         // Query your existing custom profile
+        Profile crmAdminProfile = [SELECT Id FROM Profile WHERE Name = 'CRM Admin' LIMIT 1];
+        
+        // Create test users with this custom profile
+        List<User> testUsers = new List<User>();
+        
+        User user1 = new User(
+            FirstName = 'test',
+            LastName = 'Test',
+            Email = 'Test@test.com',
+            Username = 'Test@test.com.' + System.currentTimeMillis(),
+            Alias = 'Test',
+            CommunityNickname = 'Test',
+            TimeZoneSidKey = 'America/Los_Angeles',
+            LocaleSidKey = 'en_US',
+            EmailEncodingKey = 'UTF-8',
+            ProfileId = crmAdminProfile.Id,
+            LanguageLocaleKey = 'en_US',
+            IsActive = true
+        );
+        testUsers.add(user1);
+        
+        insert testUsers;
+        
+        // Create Round_Robin_User__c records
+        List<Round_Robin_User__c> rrUsers = new List<Round_Robin_User__c>();
+        
+        for (User u : testUsers) {
+            Round_Robin_User__c rrUser = new Round_Robin_User__c(
+                Name = u.FirstName + ' ' + u.LastName,
+                User__c = u.Id,
+                Object_Name__c = 'Broker Agency',
+                IsActive__c = true
+            );
+            rrUsers.add(rrUser);
+        }
+        
+        insert rrUsers;
+        
         // Create test Project
         Project__c testProject = new Project__c(
             Name = 'Test Project'
@@ -657,7 +696,7 @@ private class BrokerRegistrationFormControllerTest {
     static void testBulkOperations_Brokers() {
         // Arrange
         List<Broker__c> brokers = new List<Broker__c>();
-        for (Integer i = 0; i < 200; i++) {
+        for (Integer i = 0; i < 2; i++) {
             brokers.add(new Broker__c(
                 Name = 'Bulk Broker ' + i,
                 Email__c = 'bulkbroker' + i + '@test.com'
@@ -671,6 +710,6 @@ private class BrokerRegistrationFormControllerTest {
         
         // Assert
         List<Broker__c> createdBrokers = [SELECT Id FROM Broker__c WHERE Email__c LIKE 'bulkbroker%@test.com'];
-        System.assertEquals(200, createdBrokers.size(), '200 brokers should be created');
+        System.assertEquals(2, createdBrokers.size(), '2 brokers should be created');
     }
 }

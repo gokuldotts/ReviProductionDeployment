@@ -36,6 +36,7 @@ public without sharing class BrokerRegistrationFormController {
     public static String commitBrokerData(Broker__c brokerData){
         if(brokerData!=null){
              try{
+                brokerData.Is_created_through_site__c = true;
             	insert brokerData;
                 return brokerData.Id;
              } catch (Exception e) {
