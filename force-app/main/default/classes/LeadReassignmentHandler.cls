@@ -169,33 +169,39 @@ public without sharing class LeadReassignmentHandler {
         DateTime cutoff15    = now.addMinutes(-15);
         DateTime cutoff30    = now.addMinutes(-30);
         DateTime cutoff45    = now.addMinutes(-45);
-
         List<Lead> allActiveLeads = [
             SELECT Id, Name, OwnerId, Owner.Name, Owner.Email,
-                   RecordTypeId,
-                   Lead_Assignment_Time__c,
-                   Reminder_15_Sent__c,
-                   Warning_30_Sent__c,
-                   Primary_Mobile__c,
-                   Alternate_Mobile__c,
-                   Broker__c,
-                   Follow_up_Status__c,
-                   Lead_Agent__c,
-                   Project_of_Interest__c,
-                   Other_Lead_Source__c,
-                   Original_Lead_Received_Date__c,
-                   Last_Contact_Date__c,
-                   Lead_Number__c,
-                   Facebook_Leadgen_ID__c,
-                   LeadSource,
-                   Status,
-                   Missed_By_Agent__c
-            FROM   Lead
-            WHERE  Inactivity_Timer_Active__c = true
-            AND    Lead_Assignment_Time__c   <= :cutoff15
-            AND    IsConverted = false
-            AND    Status = 'New'
-            AND    Follow_up_Status__c = 'Not contacted to the customer'
+                RecordTypeId,
+                Lead_Assignment_Time__c,
+                Reminder_15_Sent__c,
+                Warning_30_Sent__c,
+                Primary_Mobile__c,
+                Alternate_Mobile__c,
+                Broker__c,
+                Follow_up_Status__c,
+                Lead_Agent__c,
+                Project_of_Interest__c,
+                Other_Lead_Source__c,
+                Original_Lead_Received_Date__c,
+                Last_Contact_Date__c,
+                Lead_Number__c,
+                Facebook_Leadgen_ID__c,
+                LeadSource,
+                Status,
+                Missed_By_Agent__c
+            FROM Lead
+            WHERE Inactivity_Timer_Active__c = true
+            AND Lead_Assignment_Time__c <= :cutoff15
+            AND IsConverted = false
+            AND Status = 'New'
+            AND Follow_up_Status__c = 'Not contacted to the customer'
+            AND LeadSource NOT IN (
+                'Alcaz Media (Google Ads)',
+                'Property Finder - Listings',
+                'Bayut - Listings',
+                'Other Sources',
+                'Others'
+            )
         ];
         
 

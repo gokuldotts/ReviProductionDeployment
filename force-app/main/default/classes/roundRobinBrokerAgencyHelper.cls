@@ -5,7 +5,7 @@ public class roundRobinBrokerAgencyHelper {
                 SELECT Id, User__c 
                 FROM Round_Robin_User__c 
                 WHERE Object_Name__c = 'Broker Agency' 
-                  AND User__r.IsActive = true
+                  AND IsActive__c = true
                 ORDER BY Name ASC
             ];
             
