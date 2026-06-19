@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Monthly_Bonus_Calculation</name>
+        <label>Monthly Bonus Calculation</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>MonthlyBonusProcessor</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>endDate</name>
+            <value>
+                <elementReference>BonusPeriodEndDate</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>startDate</name>
+            <value>
+                <elementReference>BonusPeriodStartDate</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>MonthlyBonusProcessor</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Run_Only_on_26th</name>
+        <label>Run Only on 25th</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>If_Today_s_Date_Is_25</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>CommissionCalculatedDate</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <numberValue>25.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Monthly_Bonus_Calculation</targetReference>
+            </connector>
+            <label>If Today&apos;s Date Is 25</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <formulas>
+        <name>BonusPeriodEndDate</name>
+        <dataType>Date</dataType>
+        <expression>DATE(YEAR($Flow.CurrentDate), MONTH($Flow.CurrentDate), 25)</expression>
+    </formulas>
+    <formulas>
+        <name>BonusPeriodStartDate</name>
+        <dataType>Date</dataType>
+        <expression>IF(
+    MONTH($Flow.CurrentDate) = 1,
+    DATE(YEAR($Flow.CurrentDate) - 1, 12, 26),
+    DATE(YEAR($Flow.CurrentDate), MONTH($Flow.CurrentDate) - 1, 26)
+)</expression>
+    </formulas>
+    <formulas>
+        <name>CommissionCalculatedDate</name>
+        <dataType>Number</dataType>
+        <expression>DAY($Flow.CurrentDate)</expression>
+        <scale>0</scale>
+    </formulas>
+    <interviewLabel>Monthly Bonus Scheduled Flow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Monthly Bonus Scheduled Flow</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Run_Only_on_26th</targetReference>
+        </connector>
+        <schedule>
+            <dayOfMonthToRun>0</dayOfMonthToRun>
+            <frequency>Daily</frequency>
+            <frequencyNumber>0</frequencyNumber>
+            <startDate>2026-04-22</startDate>
+            <startTime>23:59:00.000Z</startTime>
+        </schedule>
+        <triggerType>Scheduled</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

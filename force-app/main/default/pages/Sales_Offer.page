@@ -79,6 +79,7 @@
             margin: 0 auto;
             }
             .unit-plan-page {
+            page-break-before: always;
             padding-top: 10px;
             width: 90%;
             height: 700px; 
@@ -348,7 +349,7 @@
                 <img src="{!URLFOR($Resource.SalesofferThirdPageImage)}" class="big-image"/>
             </div>
         </div> 
-        <div class="unit-plan-page">
+        <div class="unit-plan-page" style="page-break-before: always;">
             
             <!-- TOP HALF -->
             <h3>Unit Plan</h3>

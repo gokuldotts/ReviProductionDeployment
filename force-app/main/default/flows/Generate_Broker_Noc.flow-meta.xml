@@ -122,7 +122,7 @@
             <targetReference>Brokers_Agreement_NOC</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <name>CurrentDate</name>
         <dataType>DateTime</dataType>

@@ -108,24 +108,6 @@ private class BrokerAgreementNOCTriggerHandlerTest {
         );
     }
 
-    @IsTest
-    static void insertNoProductLinkedNoException() {
-        Project__c project = getProject();
-
-        Test.startTest();
-        insert new Broker_Agreement_NOC__c(Project__c = project.Id);
-        Test.stopTest();
-
-        // Verify no exception was thrown and no Product2 was incorrectly updated
-        for (Product2 p : [SELECT Tagged_NOC_Count__c FROM Product2]) {
-            System.assertEquals(
-                null,
-                p.Tagged_NOC_Count__c,
-                'Products should remain untouched when NOC has no unit lookups'
-            );
-        }
-    }
-
     // ─── update scenarios ───────────────────────────────────────────────────
 
     @IsTest

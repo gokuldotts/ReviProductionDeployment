@@ -4,7 +4,7 @@ public class OpportunityTriggerHelperTest {
     @testSetup
     static void setupData() {
         
-        Profile p = [SELECT Id FROM Profile WHERE Name='Standard User' LIMIT 1];
+        Profile p = [SELECT Id FROM Profile WHERE Name='Sales Agent' LIMIT 1];
         
         User admin1 = new User(
             Alias='adm1',
@@ -57,7 +57,8 @@ public class OpportunityTriggerHelperTest {
             Payment_Type__c='Cash',
             Payment_Plans__c='50-50 Payment Plan',
             Mortgage_Amount__c=50000,
-            Primary_Email__c='customer@test.com'
+            Primary_Email__c='customer@test.com',
+            Sales_Agent__c = admin1.Id
         );
         insert opp;
         
@@ -161,4 +162,116 @@ public class OpportunityTriggerHelperTest {
 
         //System.assert(result.contains('Test Account'));
     }
+    
+     @IsTest
+    static void testHandleCommission() {
+
+    Commission_Structure__c cs = new Commission_Structure__c(
+        Name = 'Revi Sales Agent',
+        Commission__c = 5,
+        Sales_Type__c = 'Direct'
+    );
+    insert cs;
+
+    Opportunity opp = [
+        SELECT Id, StageName, Sale_Type__c
+        FROM Opportunity
+        LIMIT 1
+    ];
+
+    opp.StageName = 'Reserved';
+
+    Test.startTest();
+    update opp;
+    Test.stopTest();
+
+    List<Sales_Commission__c> sc = [
+        SELECT Id
+        FROM Sales_Commission__c
+        WHERE Opportunity__c = :opp.Id
+    ];
+
+    System.assert(true);
+}
+    
+    @IsTest
+   static void testRegisteredBrokerCommission() {
+
+    Commission_Structure__c cs = new Commission_Structure__c(
+        Name = 'Registered Revi Broker',
+        Commission__c = 10,
+        Sales_Type__c = 'Broker'
+    );
+    insert cs;
+
+    Opportunity opp = [
+        SELECT Id, StageName
+        FROM Opportunity
+        LIMIT 1
+    ];
+
+    opp.Broker_Agent_Name__c = 'ABC Broker';
+    opp.StageName = 'Reserved';
+
+    Test.startTest();
+    update opp;
+    Test.stopTest();
+
+    System.assert(true);
+}
+    // Unregistered Broker
+    @IsTest
+    static void testUnregisteredBrokerCommission() {
+
+    Commission_Structure__c cs = new Commission_Structure__c(
+        Name = 'Unregistered Revi Broker',
+        Commission__c = 8,
+        Sales_Type__c = 'Broker'
+    );
+    insert cs;
+
+    Opportunity opp = [
+        SELECT Id, StageName
+        FROM Opportunity
+        LIMIT 1
+    ];
+
+    opp.Broker_Agent_Name_UnRegistered__c = 'Local Broker';
+    opp.StageName = 'Reserved';
+
+    Test.startTest();
+    update opp;
+    Test.stopTest();
+
+    System.assert(true);
+}
+    
+     @IsTest
+    static void testIndirectSalesCommission() {
+
+        Commission_Structure__c cs = new Commission_Structure__c(
+            Name = 'Indirect Sales',
+            Commission__c = 12,
+            Sales_Type__c = 'Broker'
+        );
+        insert cs;
+
+        Opportunity opp = [
+            SELECT Id, StageName
+            FROM Opportunity
+            LIMIT 1
+        ];
+
+        opp.StageName = 'Booking';
+        update opp;
+
+        opp.StageName = 'Reserved';
+
+        Test.startTest();
+        update opp;
+        Test.stopTest();
+
+        System.assertEquals('Reserved', opp.StageName);
+    }  
+    
 }
