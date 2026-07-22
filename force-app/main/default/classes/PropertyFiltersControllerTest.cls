@@ -26,7 +26,7 @@ public class PropertyFiltersControllerTest {
             Direction__c = 'Burj Al Arab',
             Option_1__c = 'A',
             Option_2__c = 'A',
-            Unit_Type__c = '1B',
+            Unit_Type__c = '2BHK',
             IsActive = true
         );
         insert prod;

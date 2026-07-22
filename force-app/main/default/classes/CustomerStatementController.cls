@@ -7,11 +7,14 @@ public class CustomerStatementController {
     public Decimal finalBalance { get; set; }
     
     public CustomerStatementController() {
+        //   if(ApexPages.currentPage().getParameters() .get('download') == 'true' ) {
+        //    ApexPages.currentPage().getHeaders().put( 'Content-Disposition', 'attachment; filename= xyz.pdf' );
+        //    }
         
         Id opportunityId = ApexPages.currentPage().getParameters().get('id');
         
         opp = [
-            SELECT Id,
+            SELECT Id,Name,
             Booking_Due_Date__c,
             Unit__c,
             Account.Name,
@@ -25,6 +28,15 @@ public class CustomerStatementController {
             FROM Opportunity
             WHERE Id = :opportunityId
         ];
+         if (ApexPages.currentPage().getParameters().get('download') == 'true') {
+
+        String fileName = 'Customer Statement - ' + opp.Name + '.pdf';
+
+        ApexPages.currentPage().getHeaders().put(
+            'Content-Disposition',
+            'attachment; filename="' + fileName + '"'
+        );
+    }
         
         statementList = new List<StatementWrapper>();
         
@@ -307,4 +319,121 @@ public class CustomerStatementController {
             return 0;
         }
     }
+    
+     @AuraEnabled(cacheable=true)
+    public static List<OpportunityWrapper> getOpportunityRecords(String searchKey) {
+
+        String query = 'SELECT Id, Name, Account.Name, Primary_Email__c, StageName, Unit_Number__c,	Sales_Agent__r.Name ' +
+                       'FROM Opportunity ';
+        if(String.isNotBlank(searchKey)) {
+            query += 'WHERE Name LIKE \'%' + String.escapeSingleQuotes(searchKey) + '%\' ' + 'OR Unit_Number__c LIKE \'%' +
+        String.escapeSingleQuotes(searchKey) +
+        '%\' ';
+        }
+
+        query += 'ORDER BY CreatedDate DESC';
+
+        List<Opportunity> oppList = Database.query(query);
+
+        List<OpportunityWrapper> wrapperList = new List<OpportunityWrapper>();
+
+        for(Opportunity opp : oppList){
+
+            OpportunityWrapper wrap = new OpportunityWrapper();
+            wrap.oppId = opp.Id;
+            wrap.opportunityName = opp.Name;
+            wrap.accountName = opp.Account != null ? opp.Account.Name : '';
+            wrap.primaryEmail = (String)opp.get('Primary_Email__c');
+            wrap.DealStatus = (String)opp.get('StageName');
+            wrap.unitNumber = (String)opp.get('Unit_Number__c');
+            wrap.salesAgent = opp.Sales_Agent__r.Name;
+
+            wrapperList.add(wrap);
+        }
+
+        return wrapperList;
+    }
+@AuraEnabled
+public static Map<String, String> generateAndSavePDF(Id opportunityId, String oppName) {
+    try {
+        PageReference pdfPage = Page.CustomerStatement;
+        pdfPage.getParameters().put('id', opportunityId);
+
+        Blob pdfBlob = Test.isRunningTest()
+            ? Blob.valueOf('Test PDF')
+            : pdfPage.getContentAsPDF();
+
+        ContentVersion cv = new ContentVersion();
+        cv.Title = 'Customer Statement - ' + oppName + '.pdf';
+        cv.PathOnClient = 'CustomerStatement.pdf';
+        cv.VersionData = pdfBlob;
+        cv.IsMajorVersion = true;
+        insert cv;
+
+        cv = [
+            SELECT Id, ContentDocumentId
+            FROM ContentVersion
+            WHERE Id = :cv.Id
+            LIMIT 1
+        ];
+
+        ContentDocumentLink cdl = new ContentDocumentLink();
+        cdl.ContentDocumentId = cv.ContentDocumentId;
+        cdl.LinkedEntityId = opportunityId;
+        cdl.ShareType = 'V';
+        cdl.Visibility = 'AllUsers';
+        insert cdl;
+
+        ContentDistribution dist = new ContentDistribution();
+        dist.Name = 'Customer Statement - ' + oppName + '.pdf';
+        dist.ContentVersionId = cv.Id;
+        dist.PreferencesAllowViewInBrowser = true;
+        dist.PreferencesLinkLatestVersion = true;
+        dist.PreferencesNotifyOnVisit = false;
+        dist.PreferencesPasswordRequired = false;
+        dist.PreferencesAllowOriginalDownload = true;
+        insert dist;
+
+        dist = [
+            SELECT Id, DistributionPublicUrl, ContentDownloadUrl
+            FROM ContentDistribution
+            WHERE Id = :dist.Id
+            LIMIT 1
+        ];
+
+        if (String.isBlank(dist.ContentDownloadUrl)) {
+            throw new AuraHandledException(
+                'Public download URL was not generated. Please enable Content Delivery and try again.'
+            );
+        }
+
+        Map<String, String> result = new Map<String, String>();
+        result.put('publicUrl', dist.DistributionPublicUrl);
+        result.put('publicDownloadUrl', dist.ContentDownloadUrl);
+        result.put('contentVersionId', cv.Id);
+        result.put('contentDocumentId', cv.ContentDocumentId);
+
+        return result;
+
+    } catch (AuraHandledException e) {
+        throw e;
+    } catch (Exception e) {
+        throw new AuraHandledException('Unable to generate Customer Statement PDF: ' + e.getMessage());
+    }
+}
+    @AuraEnabled
+    public static void deleteFile(Id contentDocumentId) {
+    delete [SELECT Id FROM ContentDocument WHERE Id = :contentDocumentId];
+    }
+
+public class OpportunityWrapper {
+
+    @AuraEnabled public Id oppId;
+    @AuraEnabled public String opportunityName;
+    @AuraEnabled public String accountName;
+    @AuraEnabled public String primaryEmail;
+    @AuraEnabled public String DealStatus;
+    @AuraEnabled public String unitNumber;
+    @AuraEnabled public String salesAgent;
+}
 }

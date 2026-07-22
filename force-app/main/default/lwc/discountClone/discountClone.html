@@ -1,0 +1,432 @@
+<template>
+    <template if:true={showPaymentPlanMessage}>
+        <div class="slds-text-color_error slds-text-align_center slds-text-title_bold slds-p-around_medium slds-m-top_small"
+             style="font-size: 16px;">
+            Please select the payment plan on the opportunity.
+        </div>
+    </template>
+
+    <template if:false={showPaymentPlanMessage}>
+
+        <!-- ══ SCREEN 1: Discount Approval form ══ -->
+        <template if:false={showPaymentPlanDetails}>
+            <lightning-card title="Discount Approval" icon-name="custom:custom63">
+                <div class="slds-p-around_medium">
+
+                    <!-- ── DESKTOP ── -->
+                    <template if:true={isDesktop}>
+                        <!-- entire original desktop markup unchanged -->
+                        <div class="slds-grid slds-gutters slds-wrap">
+
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input label="Opportunity Name" value={opportunityName} disabled></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input label="Unit" value={unitName} disabled></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input label="Unit Base Price" value={basePrice} type="number" step="0.01" disabled></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input label="Unit Market Price" value={marketPrice} type="number" step="0.01" disabled></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input label="Market Price Per SQFT" value={markertPricePerSQFT} type="number" step="0.01" disabled></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input label="Total Area SQFT" value={totalAreaSQFT} type="number" step="0.01" disabled></lightning-input>
+                            </div>
+
+                            <div class="slds-grid slds-wrap slds-p-around_medium">
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small slds-text-title_bold slds-align_absolute-center">Discount Type</div>
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small slds-text-title_bold slds-align_absolute-center">Discount Value</div>
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small slds-text-title_bold slds-align_absolute-center">Amount</div>
+
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small slds-align_absolute-center">Fixed Discount Amount</div>
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                                    <lightning-input type="number" value={fixedAmount} onchange={handleFixedAmountChange} step="0.01"></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                                    <lightning-input type="number" value={fixedAmountTotal} disabled step="0.01"></lightning-input>
+                                </div>
+
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small slds-align_absolute-center">Percentage Discount</div>
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                                    <lightning-input type="number" value={percentageDiscount} onchange={handlePercentageDiscountChange}></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                                    <lightning-input type="number" value={percentageAmountTotal} step="0.01" disabled></lightning-input>
+                                </div>
+
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small slds-align_absolute-center">Discount in Sq.ft Amount</div>
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                                    <lightning-input type="number" value={discountInSQFT} onchange={handleDiscountInSQFTChange} step="0.01"></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3 slds-p-around_small">
+                                    <lightning-input type="number" value={sqftAmountTotal} disabled step="0.01"></lightning-input>
+                                </div>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-2 slds-grid slds-align_absolute-center slds-p-around_small">
+                                <span class="slds-text-title_bold">Customer Requested Discount</span>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input value={customerRequestedDiscount} type="number" step="0.01" disabled></lightning-input>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-2 slds-grid slds-align_absolute-center slds-p-around_small">
+                                <span class="slds-text-title_bold">Customer Requested Discount (%)</span>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input value={customerRequestedDiscountPercentage} type="number" step="0.01" disabled></lightning-input>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-2 slds-grid slds-align_absolute-center slds-p-around_small">
+                                <span class="slds-text-title_bold">Customer Requested Discount (Per sq. ft)</span>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input value={customerRequestedDiscountSQFT} type="number" step="0.01" disabled></lightning-input>
+                            </div>
+
+                            <template if:true={showDiscountDetails}>
+                                <div class="slds-col slds-size_1-of-2 slds-grid slds-align_absolute-center slds-p-around_small">
+                                    <span class="slds-text-title_bold">Management / Total Discount</span>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input value={managementTotalDiscount} type="number" step="0.01" disabled></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-grid slds-align_absolute-center slds-p-around_small">
+                                    <span class="slds-text-title_bold">Balance spread available</span>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input value={balanceSpreadAvailable} type="number" step="0.01" disabled></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-grid slds-align_absolute-center slds-p-around_small">
+                                    <span class="slds-text-title_bold">Final Agreed Price</span>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-input value={finalAgreedPricet} type="number" step="0.01" disabled></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-grid slds-align_absolute-center slds-p-around_small">
+                                    <span class="slds-text-title_bold">Head Of Sales/Management Comments</span>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2">
+                                    <lightning-textarea value={salesAdminComment} placeholder="Enter your comments here..." onchange={handleSalesAdminComment}></lightning-textarea>
+                                </div>
+                            </template>
+
+                            <div class="slds-col slds-size_1-of-2 slds-grid slds-align_absolute-center slds-p-around_small">
+                                <span class="slds-text-title_bold">Response with-In</span>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input type="datetime" value={responseWithIn} onchange={handleDateTimeChange} disabled={disabledResponseWithIn}></lightning-input>
+                            </div>
+
+                            <div class="slds-col slds-size_1-of-2 slds-grid slds-align_absolute-center slds-p-around_small">
+                                <span class="slds-text-title_bold">Sales Agent Comments</span>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-textarea value={salesAgentComment} placeholder="Enter your comments here..." onchange={handleSalesAgentComment} disabled={disabledAgentComment}></lightning-textarea>
+                            </div>
+                        </div>
+
+                        <div class="slds-m-top_medium slds-align_absolute-center">
+                            <lightning-button variant="brand" label="Next" onclick={handleNext}></lightning-button>
+                        </div>
+                    </template>
+                    <!-- ── END DESKTOP ── -->
+
+
+                    <!-- ── MOBILE ── -->
+                    <template if:true={isMobile}>
+
+                        <!-- Opportunity + Unit info -->
+                        <div class="mobile-info-card">
+                            <div class="mobile-field-row">
+                                <span class="mobile-field-label">Opportunity</span>
+                                <span class="mobile-field-value">{opportunityName}</span>
+                            </div>
+                            <div class="mobile-field-row">
+                                <span class="mobile-field-label">Unit</span>
+                                <span class="mobile-field-value">{unitName}</span>
+                            </div>
+                            <div class="mobile-field-row">
+                                <span class="mobile-field-label">Base Price</span>
+                                <span class="mobile-field-value">{basePrice}</span>
+                            </div>
+                            <div class="mobile-field-row">
+                                <span class="mobile-field-label">Market Price</span>
+                                <span class="mobile-field-value">{marketPrice}</span>
+                            </div>
+                            <div class="mobile-field-row">
+                                <span class="mobile-field-label">Price / SQFT</span>
+                                <span class="mobile-field-value">{markertPricePerSQFT}</span>
+                            </div>
+                            <div class="mobile-field-row">
+                                <span class="mobile-field-label">Total SQFT</span>
+                                <span class="mobile-field-value">{totalAreaSQFT}</span>
+                            </div>
+                        </div>
+
+                        <!-- Discount table -->
+                        <p class="mobile-section-title">Discount Details</p>
+                        <div class="mobile-discount-card">
+                            <div class="mobile-discount-header">
+                                <span>Type</span>
+                                <span>Value</span>
+                                <span>Amount</span>
+                            </div>
+
+                            <div class="mobile-discount-row">
+                                <span class="mobile-discount-type">Fixed Discount</span>
+                                <input class="mobile-discount-input" type="number" value={fixedAmount}
+                                    onchange={handleFixedAmountChange} step="0.01" />
+                                <input class="mobile-discount-input" type="number" value={fixedAmountTotal}
+                                    disabled step="0.01" />
+                            </div>
+
+                            <div class="mobile-discount-row">
+                                <span class="mobile-discount-type">Percentage %</span>
+                                <input class="mobile-discount-input" type="number" value={percentageDiscount}
+                                    onchange={handlePercentageDiscountChange} />
+                                <input class="mobile-discount-input" type="number" value={percentageAmountTotal}
+                                    disabled step="0.01" />
+                            </div>
+
+                            <div class="mobile-discount-row">
+                                <span class="mobile-discount-type">Sq.ft Discount</span>
+                                <input class="mobile-discount-input" type="number" value={discountInSQFT}
+                                    onchange={handleDiscountInSQFTChange} step="0.01" />
+                                <input class="mobile-discount-input" type="number" value={sqftAmountTotal}
+                                    disabled step="0.01" />
+                            </div>
+                        </div>
+
+                        <!-- Summary values -->
+                        <p class="mobile-section-title">Summary</p>
+                        <div class="mobile-summary-card">
+                            <div class="mobile-summary-row">
+                                <span class="mobile-summary-label">Customer Requested Discount</span>
+                                <input class="mobile-summary-input" type="number" value={customerRequestedDiscount} disabled />
+                            </div>
+                            <div class="mobile-summary-row">
+                                <span class="mobile-summary-label">Discount (%)</span>
+                                <input class="mobile-summary-input" type="number" value={customerRequestedDiscountPercentage} disabled />
+                            </div>
+                            <div class="mobile-summary-row">
+                                <span class="mobile-summary-label">Discount (Per sq. ft)</span>
+                                <input class="mobile-summary-input" type="number" value={customerRequestedDiscountSQFT} disabled />
+                            </div>
+
+                            <template if:true={showDiscountDetails}>
+                                <div class="mobile-summary-row">
+                                    <span class="mobile-summary-label">Management / Total Discount</span>
+                                    <input class="mobile-summary-input" type="number" value={managementTotalDiscount} disabled />
+                                </div>
+                                <div class="mobile-summary-row">
+                                    <span class="mobile-summary-label">Balance Spread Available</span>
+                                    <input class="mobile-summary-input" type="number" value={balanceSpreadAvailable} disabled />
+                                </div>
+                                <div class="mobile-summary-row">
+                                    <span class="mobile-summary-label">Final Agreed Price</span>
+                                    <input class="mobile-summary-input" type="number" value={finalAgreedPricet} disabled />
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Management comments (conditional) -->
+                        <template if:true={showDiscountDetails}>
+                            <p class="mobile-section-title">Head Of Sales / Management Comments</p>
+                            <div class="mobile-info-card">
+                                <textarea class="mobile-textarea" placeholder="Enter your comments here..."
+                                    onchange={handleSalesAdminComment}>{salesAdminComment}</textarea>
+                            </div>
+                        </template>
+
+                        <!-- Response + Agent comments -->
+                        <p class="mobile-section-title">Response &amp; Comments</p>
+                        <div class="mobile-info-card">
+                            <div class="mobile-field-row">
+                                <span class="mobile-field-label">Response with-In</span>
+                            </div>
+                            <lightning-input type="datetime" value={responseWithIn} onchange={handleDateTimeChange}
+                                disabled={disabledResponseWithIn}>
+                            </lightning-input>
+                            <div class="slds-m-top_small">
+                                <p class="mobile-field-label" style="margin-bottom: 0.3rem;">Sales Agent Comments</p>
+                                <textarea class="mobile-textarea" placeholder="Enter your comments here..."
+                                    onchange={handleSalesAgentComment}
+                                    disabled={disabledAgentComment}>{salesAgentComment}</textarea>
+                            </div>
+                        </div>
+                    <div class="mobile-action-bar">
+                        <lightning-button variant="brand" label="Next" onclick={handleNext}>
+                        </lightning-button>
+                        <lightning-button variant="neutral" label="Cancel" onclick={handleCancel}>
+                        </lightning-button>
+                    </div>
+
+                    </template>
+                    <!-- ── END MOBILE ── -->
+
+                </div>
+            </lightning-card>
+        </template>
+
+
+        <!-- ══ SCREEN 2: Payment Plan Installments ══ -->
+        <template if:true={showPaymentPlanDetails}>
+            <lightning-card title="Payment Plan Installments">
+
+                <!-- ── DESKTOP ── -->
+                <template if:true={isDesktop}>
+                    <div class="slds-m-around_small">
+                        <lightning-button label="Add Installment" variant="brand" onclick={handleAdd}></lightning-button>
+                    </div>
+
+                    <lightning-datatable key-field="Id" data={sortedInstallments} columns={columns}
+                        hide-checkbox-column oncellchange={handleCellChange} onrowaction={handleRowAction}>
+                    </lightning-datatable>
+
+                    <template if:false={showFinalAgreedPrice}>
+                        <div class="slds-m-around_medium slds-text-heading_small">
+                            <b>Unit Amount after Customer Requested Discount:</b> {unitAmount}
+                        </div>
+                    </template>
+                    <template if:true={showFinalAgreedPrice}>
+                        <div class="slds-m-around_medium slds-text-heading_small">
+                            <b>Unit Amount after Final Agreed Price:</b> {unitAmount}
+                        </div>
+                    </template>
+
+                    <div class="slds-m-around_medium slds-text-heading_small">
+                        <b>Total Percentage:</b> {totalPercentage}%
+                        <template if:true={percentageError}>
+                            <span style="color:red;"> (Must be 100%)</span>
+                        </template>
+                    </div>
+
+                    <div class="slds-m-top_medium slds-grid slds-align_absolute-center">
+                        <lightning-button variant="neutral" label="Previous" class="slds-m-right_small" onclick={handlePrevious}></lightning-button>
+                        <lightning-button variant="brand" label="Save" onclick={handleSaveDetails}></lightning-button>
+                    </div>
+                </template>
+                <!-- ── END DESKTOP ── -->
+
+
+                <!-- ── MOBILE ── -->
+                <template if:true={isMobile}>
+                    <div class="slds-p-around_small">
+
+                        <!-- Unit amount strip -->
+                        <div class="mobile-unit-strip">
+                            <div class="mobile-unit-strip-label">
+                                <template if:false={showFinalAgreedPrice}>Unit Amount after Customer Requested Discount</template>
+                                <template if:true={showFinalAgreedPrice}>Unit Amount after Final Agreed Price</template>
+                            </div>
+                            <div class="mobile-unit-strip-value">{unitAmount}</div>
+                        </div>
+
+                        <!-- Total percentage -->
+                        <div class="mobile-percentage-row">
+                            Total Percentage: {totalPercentage}%
+                            <template if:true={percentageError}>
+                                <span class="mobile-percentage-error"> (Must be 100%)</span>
+                            </template>
+                        </div>
+
+                        <!-- Installment cards -->
+                        <template for:each={mobileInstallments} for:item="inst"> 
+                            <div key={inst.Id} class="mobile-installment-card">
+                                <div class="mobile-card-header">
+                                    <!-- <span class="mobile-card-seq">#{inst.Sequence_Number__c}</span> -->
+                                    <span class="mobile-card-seq">#{inst.uiSequenceNumber}</span>
+                                    <!-- Fix 1: use handleMobileDelete, not handleRowAction -->
+                                    <button class="mobile-delete-btn"
+                                        data-row-id={inst.Id}
+                                        onclick={handleMobileDelete}>🗑</button>
+                                </div>
+
+                                <!-- Discount__c object: Due Date + Name + Percentage -->
+                                <template if:true={isDiscountObject}>
+                                    <div class="mobile-field-row">
+                                        <span class="mobile-field-label">Name</span>
+                                        <span class="mobile-field-value">{inst.Name}</span>
+                                    </div>
+                                    <div class="mobile-field-row">
+                                        <span class="mobile-field-label">Due Date</span>
+                                        <!-- Fix 2: editable input -->
+                                        <input class="mobile-discount-input"
+                                            type="date"
+                                            value={inst.Due_Date__c}
+                                            data-id={inst.Id}
+                                            data-field="Due_Date__c"
+                                            onchange={handleMobileFieldChange} />
+                                    </div>
+                                </template>
+
+                                <!-- Non-Discount__c object: Description + Days -->
+                                <template if:false={isDiscountObject}>
+                                    <div class="mobile-field-row">
+                                        <span class="mobile-field-label">Description</span>
+                                        <input class="mobile-discount-input"
+                                            type="text"
+                                            value={inst.Description__c}
+                                            data-id={inst.Id}
+                                            data-field="Description__c"
+                                            onchange={handleMobileFieldChange} />
+                                    </div>
+                                    <div class="mobile-field-row">
+                                        <span class="mobile-field-label">Days</span>
+                                        <input class="mobile-discount-input"
+                                            type="number"
+                                            value={inst.Days__c}
+                                            data-id={inst.Id}
+                                            data-field="Days__c"
+                                            onchange={handleMobileFieldChange} />
+                                    </div>
+                                </template>
+
+                                <!-- Percentage — editable for both object types -->
+                                <div class="mobile-field-row">
+                                    <span class="mobile-field-label">Percentage %</span>
+                                    <input class="mobile-discount-input"
+                                        type="number"
+                                        value={inst.Percentage__c}
+                                        data-id={inst.Id}
+                                        data-field="Percentage__c"
+                                        onchange={handleMobileFieldChange} />
+                                </div>
+
+                                <!-- Amount — always read-only, calculated -->
+                                <div class="mobile-field-row">
+                                    <span class="mobile-field-label">Amount</span>
+                                    <span class="mobile-field-value mobile-amount-value">{inst.Amount__c}</span>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Add Installment full width + Previous/Save centered -->
+                        <div class="mobile-add-btn-wrap">
+                            <lightning-button label="+ Add Installment" variant="neutral" onclick={handleAdd}>
+                            </lightning-button>
+                        </div>
+
+                        <div class="mobile-action-bar">
+                            <lightning-button variant="neutral" label="Previous" onclick={handlePrevious}>
+                            </lightning-button>
+                            <lightning-button variant="brand" label="Save" onclick={handleSaveDetails}>
+                            </lightning-button>
+                            <lightning-button variant="neutral" label="Cancel" onclick={handleCancel}>
+                            </lightning-button>
+                        </div>
+
+                    </div>
+                </template>
+                <!-- ── END MOBILE ── -->
+
+            </lightning-card>
+        </template>
+
+    </template>
+</template>

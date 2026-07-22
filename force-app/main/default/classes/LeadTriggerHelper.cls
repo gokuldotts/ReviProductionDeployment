@@ -116,10 +116,7 @@ public without sharing class LeadTriggerHelper {
                 
                 User ownerUser = userMap.get(ld.OwnerId);
                 
-                if(ownerUser != null && ownerUser.Profile.Name == 'Sales Agent'){
-                    lc.setOwnerId(ld.OwnerId); // bypass round robin
-                }
-                else{
+                if(ownerUser != null && ownerUser.Profile.Name == 'TeleSales Agent'){
                     Round_Robin_User__c selectedUser = rrUsers[rrIndex];
                     lc.setOwnerId(selectedUser.User__c);
                     
@@ -128,7 +125,10 @@ public without sharing class LeadTriggerHelper {
                     rrIndex++;
                     if(rrIndex >= rrSize){
                         rrIndex = 0;
-                    }
+                    } 
+                }
+                else{
+                    lc.setOwnerId(ld.OwnerId); // bypass round robin
                 }
                 
                 leadConvertList.add(lc);

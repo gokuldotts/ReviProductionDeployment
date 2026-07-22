@@ -202,7 +202,7 @@
         <actionName>doco__ProcessBuilder_Extension_Doc</actionName>
         <actionType>apex</actionType>
         <connector>
-            <targetReference>Update_Reservation_Generated_On</targetReference>
+            <targetReference>Update_Reservation_Date</targetReference>
         </connector>
         <flowTransactionModel>Automatic</flowTransactionModel>
         <inputParameters>
@@ -302,7 +302,7 @@
         <actionName>doco__ProcessBuilder_Extension_Doc</actionName>
         <actionType>apex</actionType>
         <connector>
-            <targetReference>Update_Reservation_Date</targetReference>
+            <targetReference>Copy_2_of_Update_Reservation_Date</targetReference>
         </connector>
         <flowTransactionModel>Automatic</flowTransactionModel>
         <inputParameters>
@@ -538,6 +538,45 @@
                 <targetReference>Generate_KYC_Doc</targetReference>
             </connector>
             <label>If KYC Document</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Frozen_Unit</name>
+        <label>Check Frozen Unit</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Generate_Booking_Form</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>isFrozen</name>
+            <conditionLogic>(1 AND 2 ) OR 3</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Opportunity.isFrozenUnitStatus__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Opportunity.Frozen_Unit_Approval_Status__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Approved</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Opportunity.isFrozen__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Frozen_Unit_Approval</targetReference>
+            </connector>
+            <label>isFrozen</label>
         </rules>
     </decisions>
     <decisions>
@@ -833,14 +872,7 @@
             <field>Sequence_Number__c</field>
             <operator>EqualTo</operator>
             <value>
-                <numberValue>0.0</numberValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Due_Date__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>true</booleanValue>
+                <numberValue>1.0</numberValue>
             </value>
         </filters>
         <inputAssignments>
@@ -865,13 +897,6 @@
             <operator>EqualTo</operator>
             <value>
                 <elementReference>recordId</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>Booking_Due_Date__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <inputAssignments>
@@ -905,13 +930,6 @@
                 <numberValue>0.0</numberValue>
             </value>
         </filters>
-        <filters>
-            <field>Due_Date__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
         <inputAssignments>
             <field>Due_Date__c</field>
             <value>
@@ -921,43 +939,12 @@
         <object>Installment__c</object>
     </recordUpdates>
     <recordUpdates>
-        <name>Copy_2_of_Update_Reservation_Generated_On</name>
-        <label>Copy 2 of Update Reservation Generated On</label>
+        <name>Copy_2_of_Update_Reservation_Date</name>
+        <label>Copy 2 of Update Reservation Date</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Copy_1_of_Copy_1_of_Document_Preview</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>recordId</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>Reservation_Generated_On__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <inputAssignments>
-            <field>Reservation_Generated_On__c</field>
-            <value>
-                <elementReference>$Flow.CurrentDate</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Opportunity</object>
-    </recordUpdates>
-    <recordUpdates>
-        <name>Copy_3_of_Update_Reservation_Date</name>
-        <label>Copy 3 of Update Reservation Date</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <connector>
-            <targetReference>Copy_1_of_Document_Preview</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -971,14 +958,7 @@
             <field>Sequence_Number__c</field>
             <operator>EqualTo</operator>
             <value>
-                <numberValue>0.0</numberValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Due_Date__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>true</booleanValue>
+                <numberValue>1.0</numberValue>
             </value>
         </filters>
         <inputAssignments>
@@ -1005,13 +985,6 @@
                 <elementReference>recordId</elementReference>
             </value>
         </filters>
-        <filters>
-            <field>Booking_Due_Date__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
         <inputAssignments>
             <field>Booking_Due_Date__c</field>
             <value>
@@ -1026,7 +999,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Copy_2_of_Update_Reservation_Generated_On</targetReference>
+            <targetReference>Copy_1_of_Document_Preview</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -1043,13 +1016,6 @@
                 <numberValue>0.0</numberValue>
             </value>
         </filters>
-        <filters>
-            <field>Due_Date__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
         <inputAssignments>
             <field>Due_Date__c</field>
             <value>
@@ -1057,37 +1023,6 @@
             </value>
         </inputAssignments>
         <object>Installment__c</object>
-    </recordUpdates>
-    <recordUpdates>
-        <name>Update_Reservation_Generated_On</name>
-        <label>Update Reservation Generated On</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <connector>
-            <targetReference>Copy_3_of_Update_Reservation_Date</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>recordId</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>Reservation_Generated_On__c</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <inputAssignments>
-            <field>Reservation_Generated_On__c</field>
-            <value>
-                <elementReference>$Flow.CurrentDate</elementReference>
-            </value>
-        </inputAssignments>
-        <object>Opportunity</object>
     </recordUpdates>
     <runInMode>SystemModeWithoutSharing</runInMode>
     <screens>
@@ -1420,23 +1355,20 @@
         <allowBack>false</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
-        <connector>
-            <targetReference>Message_Screen</targetReference>
-        </connector>
         <fields>
-            <name>DocumentPreview</name>
-            <extensionName>c:documentPreview</extensionName>
+            <name>DocumentPreview2</name>
+            <extensionName>c:genrateDocumentPreview</extensionName>
             <fieldType>ComponentInstance</fieldType>
-            <inputParameters>
-                <name>recordId</name>
-                <value>
-                    <elementReference>recordId</elementReference>
-                </value>
-            </inputParameters>
             <inputParameters>
                 <name>documentName</name>
                 <value>
                     <elementReference>BooKing_Form</elementReference>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>recordId</name>
+                <value>
+                    <elementReference>recordId</elementReference>
                 </value>
             </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
@@ -1456,6 +1388,40 @@
         <showHeader>false</showHeader>
     </screens>
     <screens>
+        <name>Frozen_Unit_Approval</name>
+        <label>Frozen Unit Approval</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>FrozenUnitApprovalScreen</name>
+            <extensionName>c:frozenUnitApprovalHandler</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>recordId</name>
+                <value>
+                    <elementReference>recordId</elementReference>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+        </fields>
+        <nextOrFinishButtonLabel>Cancel</nextOrFinishButtonLabel>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
         <name>Generate_Documents</name>
         <label>Generate Documents</label>
         <locationX>0</locationX>
@@ -1465,7 +1431,7 @@
         <allowPause>true</allowPause>
         <backButtonLabel>Cancel</backButtonLabel>
         <connector>
-            <targetReference>Generate_Booking_Form</targetReference>
+            <targetReference>Check_Frozen_Unit</targetReference>
         </connector>
         <fields>
             <name>Select_Document_Type</name>
@@ -1486,30 +1452,6 @@
         </fields>
         <pauseButtonLabel>Next</pauseButtonLabel>
         <showFooter>true</showFooter>
-        <showHeader>false</showHeader>
-    </screens>
-    <screens>
-        <name>Message_Screen</name>
-        <label>Message Screen</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <allowBack>true</allowBack>
-        <allowFinish>true</allowFinish>
-        <allowPause>true</allowPause>
-        <fields>
-            <name>Message</name>
-            <fieldText>&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255); font-size: 18px;&quot;&gt;Document Generate Successfully&lt;/span&gt;&lt;strong style=&quot;background-color: rgb(255, 255, 255); font-size: 18px;&quot;&gt;&lt;span class=&quot;ql-cursor&quot;&gt;﻿&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;</fieldText>
-            <fieldType>DisplayText</fieldType>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
-        </fields>
-        <showFooter>false</showFooter>
         <showHeader>false</showHeader>
     </screens>
     <screens>

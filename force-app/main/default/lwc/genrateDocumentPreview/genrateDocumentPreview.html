@@ -1,0 +1,109 @@
+<template>
+
+    <!-- Preview Button -->
+    <template if:true={isPreviewAvailable}>
+        <p style="font-size: large;"><b>Document Generate Successfully</b></p>
+        <!-- <span>Click here to</span>
+
+        <lightning-button variant="base" label="Preview Document" title="Preview Document" onclick={openModal}
+            class="slds-m-left_x-small">
+        </lightning-button> -->
+        <template if:true={showSendToCustomerButton}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_large">
+
+                <div class="slds-modal__container">
+
+                    <!-- Header -->
+                    <header class="slds-modal__header">
+
+                        <h2 class="slds-text-heading_medium">
+                            Document Preview
+                        </h2>
+
+                    </header>
+
+                    <!-- Body -->
+                    <div class="slds-modal__content slds-p-around_medium">
+
+                        <!-- <div class="slds-box"> -->
+
+                        <lightning-card>
+
+                            <div slot="title" class="slds-text-heading_small slds-text-title_bold"
+                                style="font-size: large;">
+                                📄 Document is Ready for Preview
+                            </div>
+
+                            <div class="slds-p-around_medium">
+
+                                <div class="slds-m-top_large slds-align_absolute-center">
+
+                                    <lightning-button label="Open Preview" variant="brand" onclick={previewHandler}>
+                                    </lightning-button>
+
+                                    <template if:true={showSendToCustomerButton}>
+                                        <lightning-button class="slds-m-left_small" label="Send To Customer"
+                                            variant="success" onclick={handleSendToCustomer}>
+                                        </lightning-button>
+                                    </template>
+
+                                </div>
+
+                            </div>
+
+                        </lightning-card>
+
+                        <!-- </div> -->
+
+                    </div>
+
+                    <!-- Footer -->
+                    <footer class="slds-modal__footer">
+
+                        <lightning-button label="Close" onclick={closeModal}>
+                        </lightning-button>
+
+                    </footer>
+
+                </div>
+
+            </section>
+
+            <!-- Backdrop -->
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </template>
+
+    <!-- Approval Message -->
+    <template if:true={showApprovalMessage}>
+
+        <div class="slds-m-top_small">
+
+            <lightning-icon icon-name="utility:info" size="small" class="icon">
+            </lightning-icon>
+
+            <p>
+                Reservation is sent for approval.
+            </p>
+
+        </div>
+
+    </template>
+
+    <!-- Preview Modal -->
+    <template if:true={showPreviewModal}>
+
+
+
+    </template>
+
+    <!-- Loader -->
+    <template if:false={isPreviewAvailable}>
+        <template if:false={showApprovalMessage}>
+            <p>Please Wait...</p>
+        </template>
+
+    </template>
+
+
+</template>

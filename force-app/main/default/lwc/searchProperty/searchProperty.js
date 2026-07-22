@@ -11,6 +11,7 @@ export default class SearchProperty extends LightningElement {
     @track paginatedRecords = [];
     @track selectedRowIds = [];
     @api recordId;
+    isFromSearch = true;
 
     currentPage = 1;
     pageSize = 50;
@@ -35,7 +36,8 @@ export default class SearchProperty extends LightningElement {
             if (
                 this.profileName === 'System Administrator' ||
                 this.profileName === 'Chairman' ||
-                this.profileName === 'Board Member'
+                this.profileName === 'Board Member' ||
+                this.profileName === 'CRM Admin'
             ) {
                 this.disabledUnitStatus = false;
             } else {
@@ -57,6 +59,7 @@ export default class SearchProperty extends LightningElement {
                 target: '_blank'
             }
         },
+        { label: 'Unit Plan', fieldName: 'Unit_Plan__c', type: 'url' },
         { label: 'Floor', fieldName: 'Floor__c', initialWidth: 80 },
         { label: 'Direction', fieldName: 'View__c', initialWidth: 100 },
         { label: 'Type', fieldName: 'Unit_Type__c', initialWidth: 80 },

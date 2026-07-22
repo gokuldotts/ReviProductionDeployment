@@ -73,24 +73,6 @@ public class OpportunityTriggerHelper {
                 if (OppName.startsWith('null')) {
                     OppName = OppName.replace('null', '').trim();
                 }
-                /* Messaging.CustomNotification notification = new Messaging.CustomNotification();
-
-
-
-
-notification.setTitle('New Opportunity Assigned');
-// notification.setBody('Opportunity "' + OppName + '" has been assigned to'+ newOpp.Ownerid);
-notification.setBody('Opportunity "' + newOpp.Name + '" has been assigned to you.');
-notification.setNotificationTypeId(notificationType.Id);
-notification.setTargetId(newOpp.Id);
-Set<String> addressee = new Set<String>();
-addressee.add(newOpp.OwnerId);
-//addressee.addAll(salesAgentIds);
-notification.send(addressee);
-}
-if(!OppId.isEmpty()){
-sendEmail(OppId);
-}*/
                 Messaging.CustomNotification ownerNotification =new Messaging.CustomNotification();
                 ownerNotification.setTitle('New Opportunity Assigned');
                 ownerNotification.setBody( 'Opportunity "' + oppName +'" has been assigned to you.');
@@ -134,116 +116,6 @@ sendEmail(OppId);
         }
         
     }
-   /* public static void sendEmailandNotification(List<Opportunity> newOppList, Map<Id, Opportunity> oldMap) {
-        
-        //  SOQL moved OUTSIDE the loop
-        Set<String> salesAgentIds = new Set<String>();
-        for (User u : [
-            SELECT Id, Name 
-            FROM User 
-            WHERE Profile.Name = 'Sales Admin' 
-            AND IsActive = true
-        ]) {
-            salesAgentIds.add(u.Id);
-        }
-        
-        // SOQL moved OUTSIDE the loop
-        CustomNotificationType notificationType = [
-            SELECT Id, DeveloperName 
-            FROM CustomNotificationType 
-            WHERE DeveloperName = 'BellNotification'
-            LIMIT 1
-        ];
-        
-        Set<Id> OppId = new Set<Id>();
-        List<Messaging.CustomNotification> notifications = new List<Messaging.CustomNotification>();
-        
-        for (Opportunity newOpp : newOppList) {
-            Id oldOwnerId = (oldMap != null && oldMap.containsKey(newOpp.Id) && oldMap.get(newOpp.Id) != null)
-                ? oldMap.get(newOpp.Id).OwnerId : null;
-            
-            if (newOpp.OwnerId != oldOwnerId) {
-                if (newOpp.Primary_Email__c != null) {
-                    OppId.add(newOpp.Id);
-                }
-                
-                //  Notification logic stays in loop (no SOQL here, just object creation)
-                Messaging.CustomNotification notification = new Messaging.CustomNotification();
-                String OppName = String.isNotBlank(newOpp.Name) ? newOpp.Name : 'Opportunity';
-                
-                if (OppName.startsWith('null')) {
-                    OppName = OppName.replace('null', '').trim();
-                }
-                
-                notification.setTitle('New Opportunity Assigned');
-                notification.setBody('Opportunity "' + OppName + '" has been assigned to ' + newOpp.OwnerId);
-                notification.setNotificationTypeId(notificationType.Id);
-                notification.setTargetId(newOpp.Id);
-                
-                Set<String> addressee = new Set<String>();
-                addressee.add(newOpp.OwnerId);
-                addressee.addAll(salesAgentIds);
-                notification.send(addressee);
-            }
-        }
-        
-        // sendEmail called ONCE outside the loop with the full Set
-        if (!OppId.isEmpty()) {
-            sendEmail(OppId);
-        }
-    }
-    
-    public static void sendEmail(Set<Id> OppId) {
-        if (OppId == null || OppId.isEmpty()) return;
-        
-        // These SOQLs fire only ONCE now
-        EmailTemplate mailTemplate = [ SELECT Id, DeveloperName, Name, Subject, HtmlValue, Body 
-                                       FROM EmailTemplate
-                                       WHERE Name = 'Opportunity Customer Assignment Template' 
-                                       LIMIT 1
-       								  ];
-        
-        List<Opportunity> oppList = [
-                                    SELECT Id, Name, Account_Name__c, Primary_Email__c, 
-                                    Owner_Email__c, Owner_Name__c, Owner_Phone__c 
-                                    FROM Opportunity 
-                                    WHERE Id IN :OppId
-      							    ];
-        
-        List<Messaging.SingleEmailMessage> mails = new List<Messaging.SingleEmailMessage>();
-        
-        for (Opportunity opp : oppList) {
-            Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
-            mail.setToAddresses(new List<String>{opp.Primary_Email__c});
-            mail.setCcAddresses(new List<String>{opp.Owner_Email__c});
-            mail.setSubject(mailTemplate.Subject);
-            mail.setHtmlBody(getDynamicBody(mailTemplate.HtmlValue, opp));
-            mail.setWhatId(opp.Id);
-            mail.setSaveAsActivity(true);
-            mails.add(mail);
-        }*/
-        
-        /*if (!mails.isEmpty()) {
-            Messaging.sendEmail(mails);
-        }*/
-       /* try {
-            if (!mails.isEmpty()) {
-                Messaging.SendEmailResult[] results = Messaging.sendEmail(mails);
-                List<String> emailErrors = new List<String>();
-                for (Messaging.SendEmailResult result : results) {
-                    if (!result.isSuccess()) {
-                        emailErrors.add(result.getErrors()[0].getMessage());
-                    }
-                }
-                if (!emailErrors.isEmpty()) {
-                    System.debug('EMAIL ERROR: ' + String.join(emailErrors, ', '));
-                }
-            }
-            
-        } catch (Exception e) {
-            System.debug('EMAIL EXCEPTION: ' + e.getMessage());
-        }
-    }*/
     public static String getDynamicBody(String body, Opportunity opp){
         body = body.replace('{{{Opportunity.Account_Name__c}}}', String.isNotBlank(opp.Account_Name__c)?opp.Account_Name__c : 'N/A');
         body = body.replace('{{{Opportunity.Name}}}',String.isNotBlank(opp.Name) ? opp.Name : 'N/A');
@@ -303,54 +175,6 @@ sendEmail(OppId);
         }
     }
 }
-    
-    /*public static void assignCRM(List<Opportunity> opps, Map<Id, Opportunity> oldMap) {
-        
-        // Load CRM Admins
-        CRM_Admin_Config__mdt cfg = CRM_Admin_Config__mdt.getInstance('CRM_Admin');
-        
-        List<Id> admins = new List<Id>();
-        if (cfg.Admin1__c != null) admins.add(cfg.Admin1__c);
-        if (cfg.Admin2__c != null) admins.add(cfg.Admin2__c);
-        if (cfg.Admin3__c != null) admins.add(cfg.Admin3__c);
-        
-        if (admins.isEmpty()) return;
-        
-        // Load last assigned user
-        CRM_Admin_Assignment__c setting = [
-            SELECT Id, Last_Assigned_User__c
-            FROM CRM_Admin_Assignment__c
-            WHERE Name = 'Last Assigned UserId'
-            LIMIT 1
-        ];
-        
-        Id lastAssigned = setting.Last_Assigned_User__c;
-        
-        for (Opportunity o : opps) {
-            Opportunity oldOpp = oldMap.get(o.Id);
-            
-            if (o.StageName == 'Booking' && o.StageName != oldOpp.StageName) {
-                
-                Integer nextIndex = 0;
-                
-                if (lastAssigned != null && admins.contains(lastAssigned)) {
-                    nextIndex = admins.indexOf(lastAssigned) + 1;
-                    if (nextIndex >= admins.size()) {
-                        nextIndex = 0; // rotate
-                    }
-                }
-                
-                Id assignTo = admins[nextIndex];
-                o.OwnerId = assignTo;
-                o.CRM_Admin__c = assignTo;
-                lastAssigned = assignTo;
-            }
-        }
-        
-        // Save last assigned user
-        setting.Last_Assigned_User__c = lastAssigned;
-        upsert setting;
-    }*/
     public static void assignCRM(List<Opportunity> opps, Map<Id, Opportunity> oldMap) { //Updated By Ravindra
         
         // Load CRM Admins
@@ -469,36 +293,6 @@ sendEmail(OppId);
             insert lineItemsToInsert;
         }
     }
-   /* public static void handleCommission(List<Opportunity> newList, Map<Id, Opportunity> oldMap) { //created By Ravindra
-        
-        try {
-            if (newList == null || newList.isEmpty()) return;
-            
-            Set<Id> oppIds = new Set<Id>();
-            
-            for (Opportunity opp : newList) {
-                
-                if (opp == null || opp.Id == null) continue;
-                
-                Opportunity oldOpp = (oldMap != null) ? oldMap.get(opp.Id) : null;
-                
-                Boolean isMovedToReserved =  opp.StageName == 'Reserved' && (oldOpp == null || oldOpp.StageName != 'Reserved');
-                
-                System.debug('Stage Check → old: ' + (oldOpp != null ? oldOpp.StageName : 'NULL') +  ' new: ' + opp.StageName + ' result: ' + isMovedToReserved);
-                
-                if (isMovedToReserved) {
-                    oppIds.add(opp.Id);
-                }
-            }
-            
-            if (oppIds.isEmpty()) return;
-            
-            processCommissionRecords(oppIds);
-            
-        } catch (Exception e) {
-            System.debug('ERROR handleCommission: ' + e.getMessage());
-        }
-    }*/
      public static void handleCommission(List<Opportunity> newList, Map<Id, Opportunity> oldMap) {
         
         try {

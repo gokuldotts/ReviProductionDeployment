@@ -19,7 +19,7 @@ public class OpportunityTriggerHandler implements TriggerInterface{
        OpportunityTriggerHelper.handleCRMAdminUpdate((List<Opportunity>) newList,(Map<Id, Opportunity>) oldMap);// Added By RR 02-06
        OpportunityTriggerHelper.sendEmailandNotification((List<Opportunity>) newList,(Map<Id, Opportunity>) oldMap);
        OpportunityTriggerHelper.adjustPaymentOfNewOpp((List<Opportunity>) newList,(Map<Id, Opportunity>) oldMap);
-       //OpportunityTriggerHelper.handleCommission((List<Opportunity>)newList,(Map<Id, Opportunity>)oldMap); //Added By RR 15-04 comment By RR 15-06
+       OpportunityTriggerHelper.handleCommission((List<Opportunity>)newList,(Map<Id, Opportunity>)oldMap); //Added By RR 15-04 comment By RR 15-06
        OpportunityTriggerHelper.trackWonLostOpportunities((List<Opportunity>) newList,(Map<Id, Opportunity>) oldMap);
     }
     

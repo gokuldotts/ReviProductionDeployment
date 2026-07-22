@@ -1,5 +1,5 @@
 import { LightningElement, track, api } from 'lwc';
-import assignUnitToOpportunity from '@salesforce/apex/AddPropertyController.assignUnitToOpportunity';
+import assignUnitToOpportunity from '@salesforce/apex/AddPropertyControllerClone.assignUnitToOpportunity';
 import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import modal from "@salesforce/resourceUrl/custommodalcss";
@@ -11,6 +11,7 @@ export default class AddProperty extends LightningElement {
     @track selectedUnitId;
     @track pdfUrl;
     @api recordId;
+    unitStatus;
     errorMessage = false;
 
     currentPage = 1;
@@ -35,6 +36,7 @@ export default class AddProperty extends LightningElement {
                 target: '_blank'
             }
         },
+        { label: 'Unit Plan', fieldName: 'Unit_Plan__c', type: 'url' },
         { label: 'Floor', fieldName: 'Floor__c', initialWidth: 80 },
         { label: 'Direction', fieldName: 'View__c', initialWidth: 80 },
         { label: 'Type', fieldName: 'Unit_Type__c', initialWidth: 80 },
@@ -77,7 +79,9 @@ export default class AddProperty extends LightningElement {
 
     handleRowSelection(event) {
         const selectedRows = event.detail.selectedRows;
+        console.log('selectedRows', JSON.stringify(selectedRows));
         this.selectedUnitId = selectedRows.length > 0 ? selectedRows[0].Id : null;
+        this.unitStatus = selectedRows.length > 0 ? selectedRows[0].Unit_Status__c : null;
 
         this.paginatedRecords = this.paginatedRecords.map(row => {
             return {
@@ -95,12 +99,14 @@ export default class AddProperty extends LightningElement {
 
         assignUnitToOpportunity({
             opportunityId: this.recordId,
-            unitId: this.selectedUnitId
+            unitId: this.selectedUnitId,
+            unitStatus: this.unitStatus
         })
             .then(result => {
                 if (result == 'SUCCESS') {
                     this.showToast('Success', 'Unit assigned to Opportunity successfully.', 'success');
                     this.dispatchEvent(new CloseActionScreenEvent());
+                    window.location.reload();
                 } else {
                     this.showToast('Error', 'Some error occured. Please contact system admin.', 'error');
                 }
@@ -169,5 +175,9 @@ export default class AddProperty extends LightningElement {
                 mode: 'dismissable'
             })
         );
+    }
+    handleCancel() {
+        this.dispatchEvent(new CloseActionScreenEvent());
+        window.location.reload();
     }
 }

@@ -1,0 +1,294 @@
+<template>
+
+    <template if:true={isLoading}>
+        <div class="csg-spinner-overlay">
+            <div class="csg-spinner-box">
+                <lightning-spinner alternative-text="Generating PDF..." size="medium"
+                    variant="brand"></lightning-spinner>
+                <p class="csg-spinner-label">Generating Statement…</p>
+            </div>
+        </div>
+    </template>
+    <template if:false={isDesktop}>
+
+        <div class="csg-root">
+
+            <!-- PAGE HEADER -->
+            <div class="csg-page-header">
+                <div class="csg-page-header__icon">
+                    <lightning-icon icon-name="standard:opportunity" size="small"
+                        alternative-text="Opportunities"></lightning-icon>
+                </div>
+                <div class="csg-page-header__text">
+                    <span class="csg-page-header__eyebrow">Opportunities</span>
+                    <h1 class="csg-page-header__title">Customer Statements</h1>
+                </div>
+                <template if:true={hasSelection}>
+                    <div class="csg-page-header__badge">
+                        <span>{selectedCount}</span>
+                    </div>
+                </template>
+            </div>
+
+            <!-- SEARCH + ACTIONS BAR -->
+            <div class="csg-toolbar">
+                <div class="csg-toolbar__search">
+                    <lightning-icon icon-name="utility:search" size="x-small"
+                        class="csg-toolbar__search-icon"></lightning-icon>
+                    <input type="search" class="csg-toolbar__search-input" placeholder="Search opportunity or unit…"
+                        value={searchKey} oninput={handleSearch} />
+                </div>
+                <template if:true={hasSelection}>
+                    <button class="csg-btn csg-btn--brand" onclick={openModal}>
+                        <lightning-icon icon-name="utility:download" size="x-small"
+                            alternative-text="Generate"></lightning-icon>
+                        <span>Generate ({selectedCount})</span>
+                    </button>
+                </template>
+            </div>
+
+            <!-- CARD LIST -->
+            <div class="csg-card-list">
+
+                <template if:true={hasRecords}>
+                    <template for:each={paginatedData} for:item="opp">
+                        <div key={opp.oppId} class={opp.cardClass} onclick={handleCardClick} data-id={opp.oppId}>
+
+                            <!-- Checkbox -->
+                            <div class="csg-opp-card__check" onclick={handleCheckboxClick} data-id={opp.oppId}>
+                                <div class={opp.checkboxClass}>
+                                    <template if:true={opp.isSelected}>
+                                        <lightning-icon icon-name="utility:check" size="x-small"
+                                            alternative-text="Selected"></lightning-icon>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <!-- Card Body -->
+                            <div class="csg-opp-card__body">
+
+                                <!-- Top row: name + status badge -->
+                                <div class="csg-opp-card__top">
+                                    <a href={opp.opportunityLink} target="_blank" class="csg-opp-card__name"
+                                        onclick={handleLinkClick}>
+                                        {opp.opportunityName}
+                                    </a>
+                                    <span class={opp.statusClass}>{opp.DealStatus}</span>
+                                </div>
+
+                                <!-- Fields grid -->
+                                <div class="csg-opp-card__fields">
+                                    <div class="csg-field">
+                                        <span class="csg-field__label">Unit</span>
+                                        <span class="csg-field__value">{opp.unitNumber}</span>
+                                    </div>
+                                    <div class="csg-field">
+                                        <span class="csg-field__label">Account</span>
+                                        <span class="csg-field__value">{opp.accountName}</span>
+                                    </div>
+                                    <div class="csg-field">
+                                        <span class="csg-field__label">Agent</span>
+                                        <span class="csg-field__value">{opp.salesAgent}</span>
+                                    </div>
+                                    <div class="csg-field">
+                                        <span class="csg-field__label">Email</span>
+                                        <span class="csg-field__value csg-field__value--email">{opp.primaryEmail}</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </template>
+                </template>
+
+                <!-- Empty state -->
+                <template if:false={hasRecords}>
+                    <div class="csg-empty">
+                        <lightning-icon icon-name="utility:search" size="medium"
+                            alternative-text="No results"></lightning-icon>
+                        <p class="csg-empty__title">No opportunities found</p>
+                        <p class="csg-empty__sub">Try adjusting your search term</p>
+                    </div>
+                </template>
+
+            </div>
+
+            <!-- PAGINATION -->
+            <div class="csg-pagination">
+                <span class="csg-pagination__info">
+                    {startRecord}–{endRecord} of {totalRecords}
+                </span>
+                <div class="csg-pagination__nav">
+                    <button class="csg-page-btn" onclick={handleFirstPage} disabled={disablePrevious} title="First">
+                        <lightning-icon icon-name="utility:chevronleft" size="x-small"
+                            alternative-text="First"></lightning-icon>
+                        <lightning-icon icon-name="utility:chevronleft" size="x-small"
+                            alternative-text=""></lightning-icon>
+                    </button>
+                    <button class="csg-page-btn" onclick={handlePrevious} disabled={disablePrevious} title="Previous">
+                        <lightning-icon icon-name="utility:chevronleft" size="x-small"
+                            alternative-text="Prev"></lightning-icon>
+                    </button>
+                    <span class="csg-pagination__page">{currentPage} / {totalPages}</span>
+                    <button class="csg-page-btn" onclick={handleNext} disabled={disableNext} title="Next">
+                        <lightning-icon icon-name="utility:chevronright" size="x-small"
+                            alternative-text="Next"></lightning-icon>
+                    </button>
+                    <button class="csg-page-btn" onclick={handleLastPage} disabled={disableNext} title="Last">
+                        <lightning-icon icon-name="utility:chevronright" size="x-small"
+                            alternative-text="Last"></lightning-icon>
+                        <lightning-icon icon-name="utility:chevronright" size="x-small"
+                            alternative-text=""></lightning-icon>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </template>
+    <template if:true={isDesktop}>
+
+        <div class="csg-wrapper">
+
+            <!-- Card Header -->
+            <div class="csg-card">
+
+                <div class="csg-card__header">
+                    <div class="csg-card__header-icon">
+                        <lightning-icon icon-name="standard:opportunity" size="small"></lightning-icon>
+                    </div>
+                    <div class="csg-card__header-text">
+                        <span class="csg-card__header-sub">Opportunities</span>
+                        <h1 class="csg-card__header-title">Customer Statement Generation</h1>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="csg-search-row">
+                    <div class="csg-search-input">
+                        <lightning-input type="search" label="" placeholder="Search by opportunity or unit number…"
+                            value={searchKey} onchange={handleSearch}>
+                        </lightning-input>
+                    </div>
+                    <div class="csg-generate-btn">
+                        <lightning-button label="Generate Selected" variant="brand" icon-name="utility:download"
+                            onclick={openModal}>
+                        </lightning-button>
+                    </div>
+                </div>
+
+                <!-- Datatable -->
+                <div class="csg-table-wrap">
+                    <lightning-datatable key-field="oppId" data={paginatedData} columns={columns}
+                        onrowselection={handleRowSelection} selected-rows={selectedRowIds} sorted-by={sortedBy}
+                        sorted-direction={sortDirection} onsort={handleSort} onrowaction={handleRowAction}
+                        resize-column-disabled>
+                    </lightning-datatable>
+                </div>
+
+                <!-- Pagination -->
+                <div class="csg-pagination">
+                    <span class="csg-pagination__info">
+                        Showing <strong>{startRecord}</strong> – <strong>{endRecord}</strong>
+                        of <strong>{totalRecords}</strong>
+                    </span>
+
+                    <div class="csg-pagination__buttons">
+                        <lightning-button-icon icon-name="utility:chevronleft" alternative-text="First Page"
+                            title="First Page" onclick={handleFirstPage} disabled={disablePrevious} size="small">
+                        </lightning-button-icon>
+
+                        <lightning-button-icon icon-name="utility:left" alternative-text="Previous" title="Previous"
+                            onclick={handlePrevious} disabled={disablePrevious} size="small">
+                        </lightning-button-icon>
+
+                        <span class="csg-pagination__page">
+                            {currentPage} / {totalPages}
+                        </span>
+
+                        <lightning-button-icon icon-name="utility:right" alternative-text="Next" title="Next"
+                            onclick={handleNext} disabled={disableNext} size="small">
+                        </lightning-button-icon>
+
+                        <lightning-button-icon icon-name="utility:chevronright" alternative-text="Last Page"
+                            title="Last Page" onclick={handleLastPage} disabled={disableNext} size="small">
+                        </lightning-button-icon>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </template>
+    <template if:true={showModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open csg-modal">
+            <div class="slds-modal__container csg-modal__container">
+
+                <header class="slds-modal__header csg-modal__header">
+                    <button class="csg-modal__close" onclick={closeModal} title="Close">
+                        <lightning-icon icon-name="utility:close" size="x-small"
+                            alternative-text="Close"></lightning-icon>
+                    </button>
+                    <div class="csg-modal__header-inner">
+                        <lightning-icon icon-name="standard:pdf" size="small" alternative-text="PDF"></lightning-icon>
+                        <div>
+                            <h2 class="csg-modal__title">Generate Statements</h2>
+                            <p class="csg-modal__subtitle">{modalSubheader}</p>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Desktop modal body: datatable -->
+                <template if:true={isDesktop}>
+                    <div class="slds-modal__content csg-modal__body">
+                        <lightning-datatable key-field="oppId" data={selectedRows} columns={previewColumns}
+                            hide-checkbox-column onrowaction={handleRowAction}>
+                        </lightning-datatable>
+                    </div>
+                </template>
+
+                <!-- Mobile modal body: card list -->
+                <template if:false={isDesktop}>
+                    <div class="slds-modal__content csg-modal__body">
+                        <div class="csg-modal-card-list">
+                            <template for:each={selectedRows} for:item="opp">
+                                <div key={opp.oppId} class="csg-modal-card">
+                                    <div class="csg-modal-card__left">
+                                        <p class="csg-modal-card__name">{opp.opportunityName}</p>
+                                        <p class="csg-modal-card__meta">{opp.unitNumber} · {opp.accountName}</p>
+                                        <p class="csg-modal-card__meta">{opp.primaryEmail}</p>
+                                    </div>
+                                    <div class="csg-modal-card__actions">
+                                        <button class="csg-action-btn csg-action-btn--mobile-dl" data-id={opp.oppId}
+                                            data-name={opp.opportunityName} onclick={handleMobileDownloadClick}>
+                                            <lightning-icon icon-name="utility:download" size="x-small"
+                                                alternative-text="Download PDF"></lightning-icon>
+                                            Download PDF
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <footer class="slds-modal__footer csg-modal__footer">
+                    <template if:true={isDesktop}>
+                        <lightning-button label="Download All PDF" variant="brand"
+                            onclick={handleDownloadAll}></lightning-button>
+                        <lightning-button label="Close" variant="neutral" onclick={closeModal}
+                            class="slds-m-left_small"></lightning-button>
+
+                    </template>
+                    <template if:false={isDesktop}>
+                        <button class="csg-btn csg-btn--brand" onclick={handleDownloadAll}> Download All PDF </button>
+                        <button class="csg-btn csg-btn--neutral slds-m-left_small" onclick={closeModal}>Close</button>
+                    </template>
+                </footer>
+
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+</template>

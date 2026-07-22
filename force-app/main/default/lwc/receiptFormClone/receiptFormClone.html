@@ -1,0 +1,362 @@
+<template>
+    <lightning-card title="New Receipt" icon-name="custom:custom63">
+        <div class="slds-p-around_medium">
+            <template if:true={showReceiptType}>
+                <!-- STEP 1: Select Receipt Type -->
+                <lightning-radio-group name="receiptType" label="Receipt Type" options={receiptTypeOptions}
+                    data-field="Receipt_Type__c" value={selectedReceiptType} type="radio" onchange={handleChange}>
+                </lightning-radio-group>
+                <div class="slds-m-top_medium slds-text-align_right">
+                    <lightning-button variant="brand" label="Next" onclick={goToReceiptForm} disabled={isNextDisabled}>
+                    </lightning-button>
+                </div>
+            </template>
+            <template if:true={showReceiptForm}>
+            
+                <!-- ══ DESKTOP ══ -->
+            <template if:true={isDesktop}>
+                    <template if:true={showRefundTable}>
+                        <div class="slds-m-bottom_medium">
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                                <tbody class="refund-table">
+                                    <tr>
+                                        <td>Total Installments Amount Paid</td>
+                                        <td>{opportunity.TotalPaidAmount}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>(-) Booking Amount (Non Refundable)</td>
+                                        <td>{opportunity.BookingAmount}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>(-) Reservation Amount (Non Refundable)</td>
+                                        <td>{opportunity.ReservationAmount}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>(-) Refunded Amount</td>
+                                        <td>{opportunity.TotalRefundAmount}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><b>Total Amount Due to Refund</b></td>
+                                        <td><b>{opportunity.AmountDueToRefund}</b></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+            
+                    <template if:false={showRefundTable}>
+                        <template if:true={opportunity}>
+                            <div class="slds-m-bottom_medium">
+                                <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                                    <tbody class="refund-table">
+                                        <tr>
+                                            <td>Total Installment Amount</td>
+                                            <td>{opportunity.TotalUnitPrice}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total Charges Amount</td>
+                                            <td>{opportunity.TotalCharge}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total Amount Paid</td>
+                                            <td>{opportunity.TotalPaidAmount}</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total Installment Amount Due</td>
+                                            <td>{opportunity.TotalRemainingAmount}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                    </template>
+            
+                    <div class="slds-grid slds-gutters">
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-combobox label="Type" options={typeOptions} value={type} onchange={handleChange}
+                                data-field="Type__c" required>
+                            </lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Amount" type="number" value={amount} onchange={handleChange}
+                                data-field="Amount__c" step="0.01" required disabled={isAmountDisabled}>
+                            </lightning-input>
+                        </div>
+                    </div>
+            
+                    <template if:true={showCharges}>
+                        <div class="slds-box slds-m-top_small">
+                            <template for:each={charges} for:item="charge">
+                                <div key={charge.Id} class="slds-grid slds-gutters slds-p-vertical_x-small">
+                                    <div class="slds-col slds-size_1-of-2">{charge.Name}</div>
+                                    <div class="slds-col slds-size_1-of-4">
+                                        <lightning-formatted-number value={charge.Amount__c} format-style="currency" currency-code="AED"
+                                            minimum-fraction-digits="2" maximum-fraction-digits="2">
+                                        </lightning-formatted-number>
+                                    </div>
+                                    <div class="slds-col slds-size_1-of-4">
+                                        <lightning-input type="checkbox" label="Paid" checked={charge.Is_Charges_Paid__c}
+                                            disabled={charge.isDisabled} data-id={charge.Id} onchange={handleCheckboxChange}>
+                                        </lightning-input>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+            
+                    <div class="slds-grid slds-gutters slds-m-top_small">
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Payment Date" type="date" value={paymentDate} onchange={handleChange}
+                                data-field="Payment_Date__c" required>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-combobox label="Payment Type" options={paymentTypeOptions} value={paymentType}
+                                onchange={handleChange} data-field="Payment_Type__c" required>
+                            </lightning-combobox>
+                        </div>
+                    </div>
+            
+                    <template if:true={showChequeNumber}>
+                        <div class="slds-grid slds-gutters slds-m-top_small">
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input label="Cheque Number" type="text" value={chequeNumber} onchange={handleChange}
+                                    data-field="Cheque_Number__c" required>
+                                </lightning-input>
+                            </div>
+                        </div>
+                    </template>
+            
+                    <template if:true={showBankReferenceNumber}>
+                        <div class="slds-grid slds-gutters slds-m-top_small">
+                            <div class="slds-col slds-size_1-of-2">
+                                <lightning-input label="Bank Reference Number" type="text" value={bankReferenceNumber}
+                                    onchange={handleChange} data-field="Bank_Reference_Number__c" required>
+                                </lightning-input>
+                            </div>
+                        </div>
+                    </template>
+            
+                    <div class="slds-m-top_medium slds-text-align_right">
+                        <lightning-button variant="brand" label="Save Receipt" onclick={saveReceipt}>
+                        </lightning-button>
+                    </div>
+            
+                </template>
+                <!-- ══ END DESKTOP ══ -->
+            
+            
+                <!-- ══ MOBILE ══ -->
+                <template if:true={isMobile}>
+            
+                    <!-- Summary table -->
+                    <template if:true={showRefundTable}>
+                        <table class="mobile-summary-table">
+                            <tbody>
+                                <tr>
+                                    <td>Total Installments Amount Paid</td>
+                                    <td>{opportunity.TotalPaidAmount}</td>
+                                </tr>
+                                <tr>
+                                    <td>(-) Booking Amount (Non Refundable)</td>
+                                    <td>{opportunity.BookingAmount}</td>
+                                </tr>
+                                <tr>
+                                    <td>(-) Reservation Amount (Non Refundable)</td>
+                                    <td>{opportunity.ReservationAmount}</td>
+                                </tr>
+                                <tr>
+                                    <td>(-) Refunded Amount</td>
+                                    <td>{opportunity.TotalRefundAmount}</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Total Amount Due to Refund</b></td>
+                                    <td><b>{opportunity.AmountDueToRefund}</b></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </template>
+            
+                    <template if:false={showRefundTable}>
+                        <template if:true={opportunity}>
+                            <table class="mobile-summary-table">
+                                <tbody>
+                                    <tr>
+                                        <td>Total Installment Amount</td>
+                                        <td>{opportunity.TotalUnitPrice}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Total Charges Amount</td>
+                                        <td>{opportunity.TotalCharge}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Total Amount Paid</td>
+                                        <td>{opportunity.TotalPaidAmount}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Total Installment Amount Due</td>
+                                        <td>{opportunity.TotalRemainingAmount}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </template>
+                    </template>
+            
+                    <!-- Type + Amount -->
+                    <div class="mobile-form-card">
+                        <lightning-combobox label="Type" options={typeOptions} value={type} onchange={handleChange}
+                            data-field="Type__c" required>
+                        </lightning-combobox>
+                        <div class="slds-m-top_small">
+                            <lightning-input label="Amount" type="number" value={amount} onchange={handleChange}
+                                data-field="Amount__c" step="0.01" required disabled={isAmountDisabled}>
+                            </lightning-input>
+                        </div>
+                    </div>
+            
+                    <!-- Charges list -->
+                    <template if:true={showCharges}>
+                        <div class="mobile-charges-list">
+                            <template for:each={charges} for:item="charge">
+                                <div key={charge.Id} class="mobile-charge-row">
+                                    <span class="mobile-charge-name">{charge.Name}</span>
+                                    <lightning-formatted-number class="mobile-charge-amount" value={charge.Amount__c} format-style="currency"
+                                        currency-code="AED" minimum-fraction-digits="2" maximum-fraction-digits="2">
+                                    </lightning-formatted-number>
+                                    <div class="mobile-charge-checkbox">
+                                        <lightning-input type="checkbox" label="Paid" checked={charge.Is_Charges_Paid__c}
+                                            disabled={charge.isDisabled} data-id={charge.Id} onchange={handleCheckboxChange}>
+                                        </lightning-input>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+            
+                    <!-- Payment Date + Payment Type -->
+                    <div class="mobile-form-card">
+                        <lightning-input label="Payment Date" type="date" value={paymentDate} onchange={handleChange}
+                            data-field="Payment_Date__c" required>
+                        </lightning-input>
+                        <div class="slds-m-top_small">
+                            <lightning-combobox label="Payment Type" options={paymentTypeOptions} value={paymentType}
+                                onchange={handleChange} data-field="Payment_Type__c"  dropdown-alignment="auto" required>
+                            </lightning-combobox>
+                        </div>
+                    </div>
+            
+                    <!-- Cheque Number -->
+                    <template if:true={showChequeNumber}>
+                        <div class="mobile-form-card">
+                            <lightning-input label="Cheque Number" type="text" value={chequeNumber} onchange={handleChange}
+                                data-field="Cheque_Number__c" required>
+                            </lightning-input>
+                        </div>
+                    </template>
+            
+                    <!-- Bank Reference Number -->
+                    <template if:true={showBankReferenceNumber}>
+                        <div class="mobile-form-card">
+                            <lightning-input label="Bank Reference Number" type="text" value={bankReferenceNumber}
+                                onchange={handleChange} data-field="Bank_Reference_Number__c" required>
+                            </lightning-input>
+                        </div>
+                    </template>
+            
+                    <!-- Action buttons -->
+                    <div class="mobile-action-bar">
+                        <div class="mobile-full-btn">
+                            <lightning-button variant="brand" label="Save Receipt" onclick={saveReceipt}>
+                            </lightning-button>
+                        </div>
+                        <div class="mobile-full-btn mobile-cancel-btn">
+                            <lightning-button variant="neutral" label="Cancel" onclick={handleCancel}>
+                            </lightning-button>
+                        </div>
+                    </div>
+            
+                </template>
+                <!-- ══ END MOBILE ══ -->
+               
+            </template>
+
+            <!-- Receipt Preview -->
+            <template if:true={showReceipt}>
+
+                <!-- Action bar — shared between mobile and desktop -->
+                <div class="receipt-action-bar slds-m-bottom_small">
+                    <template if:false={hideSendButton}>
+                        <lightning-button variant="brand" label="Send to Customer" onclick={sendEmailToCustomer}>
+                        </lightning-button>
+                    </template>
+                    <div class="slds-m-left_medium">
+                        <lightning-button variant="success" label="Send to Internal Users"
+                            onclick={sendEmailToInternalUser}>
+                        </lightning-button>
+                    </div>
+                </div>
+
+                <!-- ── DESKTOP: iframe preview (unchanged) ── -->
+                <template if:true={isDesktop}>
+                    <div class="receipt-preview-container">
+                        <iframe src={pdfUrl} class="receipt-iframe"></iframe>
+                    </div>
+                </template>
+
+                <!-- ── MOBILE: card-based viewer — no iframe ── -->
+                    <template if:true={isMobile}>
+                        <div class="mobile-receipt-card">
+                            <div class="mobile-receipt-icon-wrap">
+                                <lightning-icon icon-name="doctype:pdf" size="large" alternative-text="PDF Receipt">
+                                </lightning-icon>
+                            </div>
+
+                            <p class="mobile-receipt-label">
+                                Your receipt has been generated.
+                            </p>
+
+                            <div class="mobile-receipt-btn-wrap">
+                                <lightning-button variant="brand" label="Open Receipt" icon-name="utility:open" icon-position="left"
+                                    onclick={handleOpenPdfMobile}>
+                                </lightning-button>
+                            </div>
+                        </div>
+                    </template>
+
+                <div class="slds-m-top_small slds-text-align_right">
+                    <lightning-button variant="brand" label="Cancel" onclick={handleCancel}>
+                    </lightning-button>
+                </div>
+            </template>
+
+            <!-- Internal Users Modal -->
+            <template if:true={isUserModalOpen}>
+                <section role="dialog" class="slds-modal slds-fade-in-open slds-modal_large">
+                    <div class="slds-modal__container">
+                        <header class="slds-modal__header">
+                            <h2 class="slds-text-heading_medium">Select Internal Users</h2>
+                        </header>
+                        <div class="slds-modal__content slds-p-around_medium">
+                            <template if:true={isUserLoading}>
+                                <lightning-spinner alternative-text="Loading"></lightning-spinner>
+                            </template>
+                            <template if:false={isUserLoading}>
+                                <lightning-datatable key-field="Id" data={userData} columns={userColumns}
+                                    onrowselection={handleUserSelection}>
+                                </lightning-datatable>
+                            </template>
+                        </div>
+                        <footer class="slds-modal__footer">
+                            <lightning-button label="Cancel" onclick={closeUserModal}></lightning-button>
+                            <lightning-button variant="brand" label="Send Email" onclick={handleEmailSend}
+                                class="slds-m-left_small">
+                            </lightning-button>
+                        </footer>
+                    </div>
+                </section>
+                <div class="slds-backdrop slds-backdrop_open"></div>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

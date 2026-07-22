@@ -14,6 +14,7 @@ public without sharing class GetLatestFileRecord {
     public static FileResponseWrapper getLatestFile(Id recordId, String documentName) {
 
         System.debug('recordId--.'+recordId);
+        System.debug('documentName'+documentName);
 
         String sObjectName;
         Boolean isApproval = false;
@@ -35,7 +36,7 @@ public without sharing class GetLatestFileRecord {
         List<ContentDocumentLink> links = [
             SELECT ContentDocumentId 
             FROM ContentDocumentLink 
-            WHERE LinkedEntityId = :recordId
+            WHERE LinkedEntityId = :recordId 
         ];
 
         if (links.isEmpty()) {
@@ -46,7 +47,7 @@ public without sharing class GetLatestFileRecord {
         for (ContentDocumentLink link : links) {
             docIds.add(link.ContentDocumentId);
         }
-
+       system.debug('docIds'+docIds);
         List<ContentVersion> files = [
             SELECT Id, Title, CreatedDate, FileExtension, VersionData, ContentDocumentId
             FROM ContentVersion 
@@ -125,7 +126,7 @@ public without sharing class GetLatestFileRecord {
         }
 
         ContentVersion latestFile = files.isEmpty() ? null : files[0];
-
+         system.debug('latestFile'+latestFile);
         return new FileResponseWrapper(latestFile, isApproval);
     }
 

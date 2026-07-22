@@ -1,0 +1,51 @@
+<template>
+    <template if:false={inApproval}>
+        <lightning-card>
+            <div class="approval-container">
+
+                <lightning-icon icon-name="utility:warning" size="large" alternative-text="Warning">
+                </lightning-icon>
+
+                <h2 class="approval-title">
+                    Approval Required
+                </h2>
+
+                <p class="approval-message">
+                    The selected unit is currently in <strong>Frozen</strong> status.
+                    Approval is required before the booking form can be generated.
+                </p>
+
+                <p class="approval-question">
+                    Would you like to submit this record for approval?
+                </p>
+
+                <div class="button-section">
+                    <lightning-button label="Yes, Send for Approval" variant="brand" onclick={handleSendForApproval}  disabled={isApprovalButtonDisabled}>
+                    </lightning-button>
+
+                    <!-- <lightning-button label="No, Cancel" variant="neutral" class="slds-m-left_small" onclick={handleNo}>
+                    </lightning-button> -->
+                </div>
+
+            </div>
+        </lightning-card>
+    </template>
+    <template if:true={inApproval}>
+        <lightning-card>
+            <div class="approval-container">
+
+                <lightning-icon icon-name="utility:warning" size="large" alternative-text="Warning">
+                </lightning-icon>
+
+                <h2 class="approval-title">
+                    Approval In Progress
+                </h2>
+
+                <p class="approval-message">
+                    This unit has already been submitted for approval and is currently awaiting approval.
+                </p>
+            </div>
+        </lightning-card>
+    </template>
+
+</template>

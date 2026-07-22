@@ -1,8 +1,44 @@
 <template>
-        <div class="spinner">
+    <lightning-card>
+        <div class="slds-p-around_medium slds-text-align_center">
+
+            <!-- Warning Icon -->
+            <lightning-icon
+                icon-name="utility:warning"
+                variant="warning"
+                size="large"
+                class="slds-m-bottom_small">
+            </lightning-icon>
+
+            <!-- Message -->
+            <p class="slds-text-heading_small slds-m-bottom_medium">
+                Are you sure you want to create a new Opportunity?
+                The existing one will be closed.
+            </p>
+
+            <!-- Spinner shown during processing -->
             <template if:true={isLoading}>
-                <lightning-spinner alternative-text="Loading" variant="brand" size="large">
+                <lightning-spinner
+                    alternative-text="Processing..."
+                    variant="brand"
+                    size="medium">
                 </lightning-spinner>
             </template>
+
+            <!-- Action Buttons (hidden while loading) -->
+            <template if:false={isLoading}>
+                <lightning-button
+                    label="Cancel"
+                    onclick={handleCancel}
+                    class="slds-m-right_small">
+                </lightning-button>
+                <lightning-button
+                    label="Confirm"
+                    variant="brand"
+                    onclick={handleConfirm}>
+                </lightning-button>
+            </template>
+
         </div>
+    </lightning-card>
 </template>

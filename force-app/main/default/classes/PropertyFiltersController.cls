@@ -2,7 +2,7 @@ public class PropertyFiltersController {
 	
     @AuraEnabled(cacheable=true)
     public static List<Product2> getFilteredProducts(String projectId,String buildingId,String unitStatus,String floor,String view, String direction,String selectedPropertyType,String selectedOptions1,String selectedOptions2,String selectedUnitType,String selectedUnitName){
-        String query = 'SELECT Id, Name,View__c,Direction__c,Unit_Type__c,Total_Area_SQ_FT__c,Total_Area_SQ_M__c, Unit_Status__c, Floor__c, No_of_Bedroom__c, No_of_Balcony__c,Option_1__c,Option_2__c,Selling_Price__c FROM Product2 WHERE Id !=null';
+        String query = 'SELECT Id, Name,View__c,Direction__c,Unit_Type__c,Total_Area_SQ_FT__c,Total_Area_SQ_M__c, Unit_Status__c, Floor__c, No_of_Bedroom__c, No_of_Balcony__c,Option_1__c,Option_2__c,Selling_Price__c,Unit_Plan__c FROM Product2 WHERE Id !=null';
         system.debug('selectedUnitName'+selectedUnitName);
         if (String.isNotBlank(selectedUnitName)){
             query += ' AND Name = :selectedUnitName';
@@ -40,6 +40,14 @@ public class PropertyFiltersController {
         }
         system.debug('query-->'+query);
         return Database.query(query);
+    }
+     @AuraEnabled(cacheable=true)
+    public static String getUserProfileName() {
+        return [
+            SELECT Profile.Name
+            FROM User
+            WHERE Id = :UserInfo.getUserId()
+        ].Profile.Name;
     }
     
     @AuraEnabled(cacheable=true)

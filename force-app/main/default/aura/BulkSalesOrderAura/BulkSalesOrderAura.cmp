@@ -1,0 +1,6 @@
+<aura:component implements="force:lightningQuickActionWithoutHeader,force:hasRecordId" access="global">
+    <aura:attribute name="recordId" type="String" />
+
+    <!-- <c:genrateBulkSalesOrder  recordId="{!v.recordId}" /> -->
+    <c:genereateBulkSalesOfferClone  recordId="{!v.recordId}" />
+</aura:component>

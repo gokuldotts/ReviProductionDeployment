@@ -108,5 +108,5 @@ MOD(MONTH($Flow.CurrentDate), 3) = 0</expression>
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
 </Flow>

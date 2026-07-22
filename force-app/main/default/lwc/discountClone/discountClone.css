@@ -1,0 +1,321 @@
+/* ═══════════════════════════════════════════════════════════════
+   DESKTOP STYLES  (no changes — desktop renders as-is)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════
+   MOBILE STYLES
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Info cards (Opportunity Name, Unit, prices) ── */
+.mobile-info-card {
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Each label+value row inside info card ── */
+.mobile-field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid #f3f2f2;
+    gap: 0.5rem;
+}
+
+.mobile-field-row:last-child {
+    border-bottom: none;
+}
+
+.mobile-field-label {
+    font-size: 0.78rem;
+    color: #706e6b;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    flex: 0 0 auto;
+    max-width: 48%;
+}
+
+.mobile-field-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #16325c;
+    text-align: right;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ── Section title ── */
+.mobile-section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #706e6b;
+    margin: 1rem 0 0.4rem;
+}
+
+/* ── Discount table card ── */
+.mobile-discount-card {
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.mobile-discount-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    background: #16325c;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.5rem 0.75rem;
+}
+
+.mobile-discount-header span {
+    text-align: center;
+}
+
+.mobile-discount-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid #e8e8e8;
+    gap: 0.4rem;
+}
+
+.mobile-discount-row:last-child {
+    border-bottom: none;
+}
+
+.mobile-discount-type {
+    font-size: 0.8rem;
+    color: #3e3e3c;
+    line-height: 1.3;
+}
+
+.mobile-discount-input {
+    width: 100%;
+    border: 1px solid #dddbda;
+    border-radius: 4px;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.85rem;
+    color: #080707;
+    background: #fafafa;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.mobile-discount-input:focus {
+    outline: none;
+    border-color: #0070d2;
+    box-shadow: 0 0 0 3px rgba(0, 112, 210, 0.15);
+    background: #fff;
+}
+
+.mobile-discount-input:disabled {
+    background: #f3f2f2;
+    color: #706e6b;
+}
+
+/* ── Summary rows (Customer Requested Discount, etc.) ── */
+.mobile-summary-card {
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 8px;
+    padding: 0 0.75rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.mobile-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid #f3f2f2;
+    gap: 0.5rem;
+}
+
+.mobile-summary-row:last-child {
+    border-bottom: none;
+}
+
+.mobile-summary-label {
+    font-size: 0.82rem;
+    color: #3e3e3c;
+    font-weight: 600;
+    flex: 0 0 48%;
+    line-height: 1.3;
+}
+
+.mobile-summary-input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid #dddbda;
+    border-radius: 4px;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #16325c;
+    background: #f3f2f2;
+    -webkit-appearance: none;
+    appearance: none;
+    text-align: right;
+}
+
+/* ── Textarea rows ── */
+.mobile-textarea {
+    width: 100%;
+    border: 1px solid #dddbda;
+    border-radius: 4px;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.875rem;
+    color: #080707;
+    background: #fafafa;
+    resize: vertical;
+    min-height: 72px;
+    transition: border-color 0.15s;
+    box-sizing: border-box;
+}
+
+.mobile-textarea:focus {
+    outline: none;
+    border-color: #0070d2;
+    box-shadow: 0 0 0 3px rgba(0, 112, 210, 0.15);
+}
+
+/* ── Payment plan installment cards ── */
+.mobile-installment-card {
+    background: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 8px;
+    padding: 0.875rem 1rem;
+    margin-bottom: 0.6rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.mobile-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.mobile-card-seq {
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: #0070d2;
+    background: #e8f4ff;
+    border-radius: 12px;
+    padding: 2px 10px;
+}
+
+.mobile-delete-btn {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: #c23934;
+    transition: background 0.15s;
+}
+
+.mobile-delete-btn:hover {
+    background: #fce9e9;
+}
+
+/* ── Amount highlight ── */
+.mobile-amount-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #2e844a;
+}
+
+/* ── Unit amount summary strip ── */
+.mobile-unit-strip {
+    background: #16325c;
+    color: #fff;
+    border-radius: 6px;
+    padding: 0.65rem 1rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.875rem;
+}
+
+.mobile-unit-strip-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.75;
+    font-weight: 500;
+}
+
+.mobile-unit-strip-value {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 0.15rem;
+}
+
+.mobile-percentage-row {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #3e3e3c;
+    margin-bottom: 0.75rem;
+    padding: 0 0.25rem;
+}
+
+.mobile-percentage-error {
+    color: #c23934;
+}
+
+/* ── Action buttons ── */
+.mobile-action-bar {
+    display: flex;
+    flex-direction: row;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+    justify-content: center;
+}
+
+.mobile-add-btn-wrap {
+    width: 100%;
+    margin-bottom: 0.6rem;
+}
+
+.mobile-add-btn-wrap lightning-button > button,
+.mobile-add-btn-wrap lightning-button .slds-button {
+    width: 100%;
+    justify-content: center;
+}
+
+.mobile-action-bar lightning-button > button,
+.mobile-action-bar lightning-button .slds-button {
+    min-width: 120px;
+    justify-content: center;
+}
+.mobile-cancel-btn lightning-button > button,
+.mobile-cancel-btn .slds-button {
+    color: #c23934;
+    border-color: #c23934;
+}
+
+.mobile-cancel-btn lightning-button > button:hover,
+.mobile-cancel-btn .slds-button:hover {
+    background-color: #fce9e9;
+}

@@ -111,7 +111,7 @@ public with sharing class CreateInstallmentController {
         if(!existingCharges.isEmpty()){
             delete existingCharges;
         }
-        Opportunity opp = [SELECT Id, Unit_Amount__c, Payment_Type__c,Total_Unit_Price__c FROM Opportunity WHERE Id =:oppId];
+        Opportunity opp = [SELECT Id, Unit_Amount__c, Payment_Type__c,Total_Unit_Price__c,Mortgage_Amount__c FROM Opportunity WHERE Id =:oppId];
             for (Charge__c charge : allCharges) {
                 Decimal finalAmount = charge.Total_Amount_Incl_VAT__c;
                 if (charge.Name == 'Initial Oqood Fees') {

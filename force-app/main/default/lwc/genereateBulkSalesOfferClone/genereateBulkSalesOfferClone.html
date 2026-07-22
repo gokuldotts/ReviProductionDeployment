@@ -1,0 +1,423 @@
+<template>
+    <template if:true={isLoading}>
+        <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+    </template>
+
+    <div class="slds-p-around_large">
+        <lightning-card>
+
+            <template if:false={selectedUnit}>
+                <div>
+                    <c-property-filters isunitstatusactive=true isunitstatusavailable=true queryfiltersmap={filters}
+                        onrecordfetch={handleRecordFetch}>
+                    </c-property-filters>
+                </div>
+            </template>
+
+            <template if:true={isData}>
+                <div class="slds-p-around_medium">
+
+                    <div
+                        class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-p-bottom_small top-bar">
+                        <span class="slds-text-body_small record-count">
+                            Showing {startRecord}–{endRecord} of {totalRecords} records
+                        </span>
+                        <lightning-button label="Approval Units" variant="brand" onclick={handleApprovalUnit}>
+                        </lightning-button>
+                    </div>
+
+                    <!-- DESKTOP TABLE -->
+                    <div class="desktop-only">
+                        <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_col-bordered">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <lightning-input type="checkbox" onchange={handleSelectAll}></lightning-input>
+                                    </th>
+                                    <th>Unit Number</th>
+                                    <th>Unit Plan</th>
+                                    <th>Floor</th>
+                                    <th>Direction</th>
+                                    <th>Type</th>
+                                    <th>View</th>
+                                    <th>Total(SQ.M)</th>
+                                    <th>Total(SQ.FT)</th>
+                                    <th>Selling Price</th>
+                                    <th>Payment Type</th>
+                                    <th>Payment Plan</th>
+                                    <th>Approval Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={paginatedRecords} for:item="row">
+                                    <tr key={row.Id}>
+                                        <td>
+                                            <lightning-input type="checkbox" data-id={row.Id} checked={row.isSelected}
+                                                onchange={handleRowCheckbox}>
+                                            </lightning-input>
+                                        </td>
+                                        <td><a href={row.unitUrl} target="_blank">{row.Name}</a></td>
+                                        <td class="wrap-column"><a href={row.Unit_Plan__c}
+                                                target="_blank">{row.Unit_Plan__c}</a></td>
+                                        <td>{row.Floor__c}</td>
+                                        <td>{row.View__c}</td>
+                                        <td>{row.Unit_Type__c}</td>
+                                        <td>{row.Direction__c}</td>
+                                        <td>{row.Total_Area_SQ_M__c}</td>
+                                        <td>{row.Total_Area_SQ_FT__c}</td>
+                                        <td>{row.formattedSellingPrice}</td>
+                                        <td>
+                                            <lightning-combobox value={row.Payment_Type__c}
+                                                options={row.paymentTypeOptions} data-id={row.Id}
+                                                data-field="Payment_Type__c" onchange={handlePicklistChange}>
+                                            </lightning-combobox>
+                                        </td>
+                                        <td>
+                                            <lightning-combobox value={row.Payment_Plans__c}
+                                                options={row.paymentPlanOptionsRow} data-id={row.Id}
+                                                data-field="Payment_Plans__c" onchange={handlePicklistChange}>
+                                            </lightning-combobox>
+                                        </td>
+                                        <td>{row.Approval_Status__c}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- MOBILE CARDS -->
+                    <div class="mobile-only">
+                        <div class="mobile-select-all slds-p-vertical_x-small slds-p-horizontal_x-small">
+                            <lightning-input type="checkbox" label="Select All" onchange={handleSelectAll}>
+                            </lightning-input>
+                        </div>
+
+                        <template for:each={paginatedRecords} for:item="row">
+                            <div key={row.Id} class={row.cardClass}>
+                                <div class="card-header">
+                                    <lightning-input type="checkbox" data-id={row.Id} checked={row.isSelected}
+                                        onchange={handleRowCheckbox}>
+                                    </lightning-input>
+
+                                    <a href={row.unitUrl} target="_blank" class="unit-name">
+                                        {row.Name}
+                                    </a>
+
+                                    <span class="approval-badge" data-status={row.Approval_Status__c}>
+                                        {row.Approval_Status__c}
+                                    </span>
+                                </div>
+
+                                <div class="card-body">
+                                    <div class="card-fact">
+                                        <span class="fact-label">Floor</span>
+                                        <span class="fact-value">{row.Floor__c}</span>
+                                    </div>
+                                    <div class="card-fact">
+                                        <span class="fact-label">Type</span>
+                                        <span class="fact-value">{row.Unit_Type__c}</span>
+                                    </div>
+                                    <div class="card-fact">
+                                        <span class="fact-label">View</span>
+                                        <span class="fact-value">{row.View__c}</span>
+                                    </div>
+                                    <div class="card-fact">
+                                        <span class="fact-label">Direction</span>
+                                        <span class="fact-value">{row.Direction__c}</span>
+                                    </div>
+                                    <div class="card-fact">
+                                        <span class="fact-label">SQ.M</span>
+                                        <span class="fact-value">{row.Total_Area_SQ_M__c}</span>
+                                    </div>
+                                    <div class="card-fact">
+                                        <span class="fact-label">SQ.FT</span>
+                                        <span class="fact-value">{row.Total_Area_SQ_FT__c}</span>
+                                    </div>
+                                    <div class="card-fact card-fact_full">
+                                        <span class="fact-label">Selling Price</span>
+                                        <span class="fact-value price">{row.formattedSellingPrice}</span>
+                                    </div>
+                                </div>
+
+                                <div class="card-footer">
+                                    <lightning-combobox label="Payment Type" value={row.Payment_Type__c}
+                                        options={row.paymentTypeOptions} data-id={row.Id} data-field="Payment_Type__c"
+                                        onchange={handlePicklistChange} class="mobile-combobox">
+                                    </lightning-combobox>
+
+                                    <lightning-combobox label="Payment Plan" value={row.Payment_Plans__c}
+                                        options={row.paymentPlanOptionsRow} data-id={row.Id}
+                                        data-field="Payment_Plans__c" onchange={handlePicklistChange}
+                                        class="mobile-combobox">
+                                    </lightning-combobox>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="pagination-row slds-m-top_medium">
+                        <div class="pagination-info slds-text-body_small">
+                            Page {currentPage} of {totalPages}
+                        </div>
+                        <div class="pagination-btns">
+                            <lightning-button label="First" title="First" onclick={goToFirst} variant="neutral"
+                                disabled={isFirstPage}>
+                            </lightning-button>
+                            <lightning-button label="Previous" title="Previous" onclick={goToPrevious} variant="neutral"
+                                disabled={isFirstPage}>
+                            </lightning-button>
+                            <lightning-button label="Next" title="Next" onclick={goToNext} variant="neutral"
+                                disabled={isLastPage}>
+                            </lightning-button>
+                            <lightning-button label="Last" title="Last" onclick={goToLast} variant="neutral"
+                                disabled={isLastPage}>
+                            </lightning-button>
+                        </div>
+                    </div>
+
+                </div>
+            </template>
+
+            <template if:true={errorMessage}>
+                <div class="slds-p-around_medium slds-text-align_center" style="color:red;">
+                    No results found. Please adjust your filters and try again.
+                </div>
+            </template>
+
+        </lightning-card>
+    </div>
+
+    <!-- MOBILE CREATE SALES OFFER -->
+    <template if:true={isData}>
+        <div class="sticky-action-bar mobile-only">
+            <lightning-button label="Create Sales Offer" variant="brand" onclick={handleSalesOffer}
+                class="full-width-btn">
+            </lightning-button>
+            <lightning-button variant="neutral" label="Cancel" onclick={handleCancel}>
+            </lightning-button>
+        </div>
+    </template>
+
+    <!-- DESKTOP CREATE SALES OFFER -->
+    <template if:true={isData}>
+        <div class="desktop-only slds-p-around_medium slds-text-align_center">
+            <lightning-button label="Create Sales Offer" variant="brand" onclick={handleSalesOffer}>
+            </lightning-button>
+        </div>
+    </template>
+
+    <!-- SALES OFFER PREVIEW MODAL -->
+    <template if:true={isPreviewModalOpen}>
+        <section role="dialog" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container modal-container-mobile">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-modal__close" title="Close" onclick={closePreviewModal}>
+                        <lightning-icon icon-name="utility:close" alternative-text="close" size="small">
+                        </lightning-icon>
+                    </button>
+                    <h2 class="slds-text-heading_medium">Sales Offer Preview</h2>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="desktop-only">
+                        <lightning-datatable key-field="id" data={previewTableData} columns={previewColumns}
+                            onrowaction={handlePreviewRow} hide-checkbox-column>
+                        </lightning-datatable>
+                    </div>
+
+                    <div class="mobile-only">
+                        <template for:each={previewTableData} for:item="prow">
+                            <div key={prow.id} class="preview-card">
+                                <div class="preview-card-title">{prow.unitName}</div>
+                                <div class="preview-card-meta">
+                                    <span>{prow.paymentType}</span>
+                                    <span class="meta-sep">·</span>
+                                    <span>{prow.paymentPlan}</span>
+                                </div>
+                                <!-- <template if:false={prow.previewButtonDisabled}>
+                                <lightning-button label="Preview" variant="brand" data-id={prow.id} data-plan={prow.paymentPlan}
+                                    data-source={prow.source} onclick={handlePreviewRowMobile} class="preview-action-btn">
+                                </lightning-button>
+                            </template>
+                            
+                            <template if:true={prow.previewButtonDisabled}>
+                                <div class="mobile-preview-actions">
+                                    <lightning-button variant="neutral" label="Open PDF" data-url={prow.pdfUrl} disabled={prow.openPdfDisabled}
+                                        onclick={handleOpenPreviewUrl}>
+                                    </lightning-button>
+                            
+                                    <lightning-button variant="brand" label="Send to Customer" data-id={prow.id} data-url={prow.pdfUrl}
+                                        onclick={sendOfferToCustomerMobileRow}>
+                                    </lightning-button>
+                                </div>
+                            </template> -->
+                                <template if:true={prow.canPreview}>
+                                    <template if:false={prow.previewGenerated}>
+                                        <lightning-button label="Preview" variant="brand" data-id={prow.id}
+                                            data-plan={prow.paymentPlan} onclick={handlePreviewRowMobile}
+                                            class="preview-action-btn">
+                                        </lightning-button>
+                                    </template>
+
+                                    <template if:true={prow.previewGenerated}>
+                                        <div class="mobile-preview-actions">
+                                            <lightning-button variant="neutral" label="Open PDF" data-url={prow.pdfUrl}
+                                                disabled={prow.openPdfDisabled} onclick={handleOpenPreviewUrl}>
+                                            </lightning-button>
+
+                                            <lightning-button variant="brand" label="Send to Customer" data-id={prow.id}
+                                                data-url={prow.pdfUrl} onclick={sendOfferToCustomerMobileRow}>
+                                            </lightning-button>
+                                        </div>
+                                    </template>
+                                </template>
+
+                                <template if:false={prow.canPreview}>
+                                    <lightning-button label="Preview" variant="brand" disabled
+                                        class="preview-action-btn">
+                                    </lightning-button>
+                                </template>
+
+                                <template if:true={prow.isLoadingPreview}>
+                                    <lightning-spinner alternative-text="Loading..." size="small">
+                                    </lightning-spinner>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Close" onclick={closePreviewModal}>
+                    </lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <!-- APPROVAL UNITS MODAL -->
+    <template if:true={isApprovalModalOpen}>
+        <section role="dialog" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container modal-container-mobile">
+                <header class="slds-modal__header">
+                    <h2 class="slds-text-heading_medium">Approval Units</h2>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="desktop-only">
+                        <template if:true={approvalTableData}>
+                            <lightning-datatable key-field="unitName" data={approvalTableData} columns={approvalColumns}
+                                onrowaction={handlePreviewRow} hide-checkbox-column>
+                            </lightning-datatable>
+                        </template>
+                    </div>
+
+                    <div class="mobile-only">
+                        <template for:each={approvalTableData} for:item="arow">
+                            <div key={arow.unitName} class="approval-card">
+                                <div class="approval-card-header">
+                                    <span class="approval-unit-name">{arow.unitName}</span>
+                                    <span class="approval-status-badge" data-status={arow.status}>
+                                        {arow.status}
+                                    </span>
+                                </div>
+
+                                <div class="approval-card-meta">
+                                    <span class="fact-label">Status</span>
+                                    <span>{arow.unitStatus}</span>
+                                </div>
+
+                                <div class="approval-card-meta">
+                                    <span class="fact-label">Plan</span>
+                                    <span>{arow.paymentPlan}</span>
+                                </div>
+
+                                <template if:true={arow.comment}>
+                                    <div class="approval-card-comment">{arow.comment}</div>
+                                </template>
+                                <!-- <lightning-button label="Preview" variant="brand" data-id={arow.id} data-plan={arow.paymentPlan}
+                            disabled={arow.previewButtonDisabled} onclick={handleApprovalPreviewPopup} class="preview-action-btn">
+                        </lightning-button> -->
+                                <template if:true={arow.isApproved}>
+                                    <template if:false={arow.previewGenerated}>
+                                        <lightning-button label="Preview" variant="brand" data-id={arow.id}
+                                            data-plan={arow.paymentPlan} onclick={handleApprovalPreviewDirect}
+                                            class="preview-action-btn">
+                                        </lightning-button>
+                                    </template>
+
+                                    <template if:true={arow.previewGenerated}>
+                                        <div class="mobile-preview-actions">
+                                            <lightning-button variant="neutral" label="Open PDF" data-url={arow.pdfUrl}
+                                                disabled={arow.openPdfDisabled} onclick={handleOpenPreviewUrl}>
+                                            </lightning-button>
+
+                                            <lightning-button variant="brand" label="Send to Customer" data-id={arow.id}
+                                                data-url={arow.pdfUrl} onclick={sendOfferToCustomerMobileRow}>
+                                            </lightning-button>
+                                        </div>
+                                    </template>
+                                </template>
+
+                                <template if:false={arow.isApproved}>
+                                    <lightning-button label="Preview" variant="brand" disabled
+                                        class="preview-action-btn">
+                                    </lightning-button>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Close" onclick={closeApprovalModal}>
+                    </lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <!-- DESKTOP PDF MODAL -->
+    <template if:true={showSalesOffer}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open desktop-only-modal">
+            <div class="slds-modal__container" style="max-width:60rem;">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-modal__close" title="Close" onclick={closeSalesOfferModal}>
+                        <lightning-icon icon-name="utility:close" alternative-text="close" size="small">
+                        </lightning-icon>
+                    </button>
+                    <h2 class="slds-modal__title">Sales Offer PDF</h2>
+                </header>
+
+                <div class="slds-modal__content slds-p-around_medium">
+                    <div class="slds-text-align_center">
+                        <lightning-button variant="brand" label="Send to Customer" onclick={sendOfferToCustomer}>
+                        </lightning-button>
+                    </div>
+                    <br />
+                    <iframe src={pdfUrl} width="100%" height="600px"></iframe>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open desktop-only-modal"></div>
+    </template>
+
+    <!-- MOBILE SEND BAR -->
+    <!-- <template if:true={showMobileSendBar}>
+        <div class="mobile-only mobile-send-bar">
+            <div class="mobile-send-bar-inner">
+                <span class="mobile-send-unit">{mobileSendUnitName}</span>
+
+                <lightning-button variant="brand" label="Send to Customer"
+                    onclick={sendOfferToCustomer}>
+                </lightning-button>
+
+                <lightning-button variant="neutral" label="Discard"
+                    onclick={discardMobilePreviewed}>
+                </lightning-button>
+            </div>
+        </div>
+    </template> -->
+</template>
